@@ -118,6 +118,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 .card.pc{border-top:6px solid var(--c);padding-top:0;overflow:hidden}
 .card.pc>div:first-child{margin:0 -16px 8px;padding:12px 16px;background:color-mix(in srgb,var(--c) 13%,var(--card))}
 .card.pc .ch{color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.mr{flex-wrap:wrap}.mr>.cb{flex-basis:100%;margin-top:2px}
+.cb{--x:var(--pri);margin-top:12px;padding:8px 10px 6px;border-radius:10px;background:var(--soft)}
+.cb.g{--x:var(--grn)}.cb.a{--x:var(--amb);background:var(--ambbg)}.cb.r{--x:var(--red);background:var(--redbg)}.cb.n{--x:var(--mut)}
+.cbt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}.cbt b{color:var(--x);text-align:right}
+.cbb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--x) 18%,transparent);overflow:hidden;margin:6px 0 4px}.cbb>div{height:100%;border-radius:4px;background:var(--x)}
+.cbd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
 .prog{margin-top:14px}.prog .pt{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-bottom:6px}.prog .pb{height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.prog .pf{height:100%;border-radius:5px;background:linear-gradient(90deg,#7fd8a6,#b8f0cd);transition:width .6s}
 
 </style>
@@ -244,7 +250,7 @@ function vOzet(d,ca){
     return `<div class="mr ${r.st}"><span class="dot"><svg viewBox="0 0 24 24"><path d="${ic[r.st]}"/></svg></span>
     <div class="mi">${pn(r.p.id)}<div class="sub">${esc(r.p.tenant||'Kiracı yok')} · vade ${esc(pd(r.due).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}))}</div>
     <div class="ms">${s}${r.st!=='g'&&r.paid?` · kısmi ${tl(r.paid)}`:''}</div></div>
-    <div class="ma"><div class="num">${tl(r.st==='g'?r.paid:r.rest)}</div>${r.st==='g'?'':`<button class="btn s p" data-quick="${esc(r.p.id)}|${ym}|${r.rest}">Ödendi</button>`}</div></div>`};
+    <div class="ma"><div class="num">${tl(r.st==='g'?r.paid:r.rest)}</div>${r.st==='g'?'':`<button class="btn s p" data-quick="${esc(r.p.id)}|${ym}|${r.rest}">Ödendi</button>`}</div>${cbar(r.p)}</div>`};
   const other=d.filter(x=>x.per!==ym),late=other.filter(x=>x.late>0),next=other.filter(x=>x.late<=0);
   const al=x=>`<div class="al ${x.late>0?'r':'a'}"><div><div class="tag">${x.late>0?`${x.late} gün gecikti`:`${-x.late} gün kaldı`}</div><div class="t">${pn(x.p.id)} <span class="pm">${esc(mon(x.per))}</span></div><div class="sub">Vade ${trd(x.due)} · Kalan <span class="num">${tl(x.rest)}</span>${x.p.tenant?' · '+esc(x.p.tenant):''}</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s p" data-quick="${esc(x.p.id)}|${x.per}|${x.rest}">Ödeme gir</button></div></div>`;
@@ -262,6 +268,14 @@ function vOzet(d,ca){
   <div class="sec">Son ödemeler</div>${last.length?`<div class="feed">${last.map(x=>`<div class="fi"><span class="fd">${esc(pd(x.date).toLocaleDateString('tr-TR',{day:'numeric'}))}<small>${esc(pd(x.date).toLocaleDateString('tr-TR',{month:'short'}))}</small></span><div class="mi">${pn(x.prop)}<div class="sub">${esc(mon(x.period))} kirası${(x.bank||x.method)?' · '+esc(x.bank||x.method):''}${x.asset?' · dekont var':''}</div></div><span class="num amt">${tl(x.amount)}</span></div>`).join('')}</div>`:'<p class="sub">Henüz ödeme kaydı yok.</p>'}
   ${ago===null||ago>30?`<div class="al i" style="margin-top:20px"><div><div class="tag">Yedek hatırlatması</div><div class="t">${ago===null?'Henüz yedek almadınız.':`Son yedek ${ago} gün önce alındı.`}</div><div class="sub">Ayda bir yedek indirip bilgisayarınızda saklamanız önerilir.</div></div><button class="btn s" data-backup>Yedek al</button></div>`:''}
   <p class="note">Uyarılar kira gününe ve sözleşme bitişine (60 gün önceden) göre hesaplanır.</p>`;
+}
+function cbar(p){
+  if(!p.start)return '';const t=today(),sd=d=>pd(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+  if(!p.end)return `<div class="cb n"><div class="cbt"><span>Sözleşme</span><b>Bitiş tarihi girilmedi</b></div><div class="cbd"><span>Başlangıç ${esc(sd(p.start))}</span></div></div>`;
+  const tot=Math.max(1,days(p.start,p.end)),pc=Math.min(100,Math.max(0,days(p.start,t)/tot*100)),left=days(t,p.end);
+  const c=left<=30?'r':left<=90?'a':'g';
+  const lb=left<0?`${-left} gün önce bitti`:left===0?'Bugün bitiyor':left<=60?`Bitişe ${left} gün kaldı`:left<365?`Bitişe ${left} gün · ${Math.floor(left/30)} ay`:`Bitişe ${left} gün`;
+  return `<div class="cb ${c}" title="Sözleşmenin %${Math.round(pc)}'i geçti"><div class="cbt"><span>Sözleşme</span><b>${lb}</b></div><div class="cbb"><div style="width:${pc.toFixed(1)}%"></div></div><div class="cbd"><span>${esc(sd(p.start))}</span><span>${esc(sd(p.end))}</span></div></div>`;
 }
 const flink=(id,l,n)=>id?` <button class="lnk fl2" data-view="${esc(id)}|${esc(n||l)}">${l}</button>`:'';
 function infoBlock(p){
@@ -281,7 +295,6 @@ function vMulk(){
     const btns=r=>`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${r?`<button class="btn s p" data-payfor="${esc(p.id)}||">+ Ödeme</button><button class="btn s" data-go="odeme|${esc(p.id)}">Geçmiş</button>`:''}<button class="btn s" data-go="belge|${esc(p.id)}">Belgeler</button><button class="btn s" data-edit="prop|${esc(p.id)}">Düzenle</button></div>`;
     if(!rented(p))return `<div class="card idle pc" style="--c:${pc(p.id)}">${head('<span class="chip">Kiralık değil</span>')}
       <dl><dt>Belgeler</dt><dd>${dc} belge · harcama ${tl(ex)}</dd>${p.note?`<dt>Not</dt><dd>${esc(p.note)}</dd>`:''}</dl>${infoBlock(p)}${btns(false)}</div>`;
-    let bar='';if(p.start&&p.end){const tot=Math.max(1,days(p.start,p.end)),pc=Math.min(100,Math.max(0,days(p.start,t)/tot*100));bar=`<div class="tl"><div class="tr"><div class="fl" style="width:${pc.toFixed(1)}%"></div></div><div class="lb"><span>${trd(p.start)}</span><span>${trd(p.end)}</span></div></div>`}
     const left=p.end?days(t,p.end):null,st=left===null?'<span class="chip g">Kiralık</span>':left<0?'<span class="chip r">Sözleşme bitti</span>':left<=60?`<span class="chip a">${left} gün kaldı</span>`:'<span class="chip g">Kiralık</span>';
     const ms=[];const now=pd(t);for(let i=11;i>=0;i--){const dt=new Date(now.getFullYear(),now.getMonth()-i,1),per=dt.getFullYear()+'-'+p2(dt.getMonth()+1);
       if(!p.start||per<p.start.slice(0,7)||p.end&&per>p.end.slice(0,7)){ms.push(`<i title="${esc(mon(per))}">${dt.getMonth()+1}</i>`);continue}
@@ -289,7 +302,7 @@ function vMulk(){
       const c=paid>=+p.rent?'g':paid>0?'a':per<t.slice(0,7)?'r':'';ms.push(`<i class="${c}" title="${esc(mon(per)+(pp.length?' · ödendi: '+pp.map(x=>trd(x.date)).join(', '):''))}">${dt.getMonth()+1}</i>`)}
     return `<div class="card pc" style="--c:${pc(p.id)}">${head(st)}
     <dl><dt>Kiracı</dt><dd>${esc(p.tenant||'—')}${p.phone?` · <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''}</dd><dt>Aylık kira</dt><dd class="num">${+p.rent?tl(p.rent)+` · her ayın ${esc(p.day||1)}'i`:'Girilmedi'}</dd>${p.deposit?`<dt>Depozito</dt><dd class="num">${tl(p.deposit)}</dd>`:''}<dt>Belgeler</dt><dd>${dc} belge · harcama ${tl(ex)}</dd>${p.note?`<dt>Not</dt><dd>${esc(p.note)}</dd>`:''}</dl>
-    ${bar}<div class="sub" style="margin-top:10px">Son 12 ay (yeşil ödendi, turuncu kısmi, kırmızı ödenmedi)</div><div class="months">${ms.join('')}</div>${infoBlock(p)}${btns(true)}</div>`}).join('')}</div>`;
+    ${cbar(p)}<div class="sub" style="margin-top:10px">Son 12 ay (yeşil ödendi, turuncu kısmi, kırmızı ödenmedi)</div><div class="months">${ms.join('')}</div>${infoBlock(p)}${btns(true)}</div>`}).join('')}</div>`;
 }
 const fdt=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'short'}):'—';
 const payRow=x=>`<div class="row" style="--c:${pc(x.prop)}"><div>${pn(x.prop)} <span class="chip">${esc(mon(x.period))} kirası</span><div class="pdt">Ödendi: <b class="num">${esc(fdt(x.date))}</b></div><div class="sub">${[x.bank||x.method,x.note].filter(Boolean).map(esc).join(' · ')}</div></div><div class="amt num">${tl(x.amount)}</div><div class="acts">${x.asset?`<button class="btn s" data-view="${esc(x.asset)}|${esc(x.fname||'dekont')}">Dekontu aç</button>`:''}<button class="btn s" data-edit="pay|${esc(x.id)}">Düzenle</button></div></div>`;
