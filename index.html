@@ -124,6 +124,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 .cbt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}.cbt b{color:var(--x);text-align:right}
 .cbb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--x) 18%,transparent);overflow:hidden;margin:6px 0 4px}.cbb>div{height:100%;border-radius:4px;background:var(--x)}
 .cbd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.lbl{font-size:14px;font-weight:600;margin:0 0 6px}
+.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:12px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:14px;padding:0 2px}
+.seg button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#071415)}
+@media(max-width:380px){.seg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rgl{font-weight:700;color:var(--pri);margin:0 0 10px}
 .rpv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 10px}.rpv div{background:var(--soft);border-radius:10px;padding:10px 12px}.rpv div:last-child{grid-column:1/-1}
 .rpv b{display:block;font-size:19px}.rpv span{font-size:12px;color:var(--mut)}.rpv .g b{color:var(--grn)}.rpv .r b{color:var(--red)}
 .prog{margin-top:14px}.prog .pt{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-bottom:6px}.prog .pb{height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.prog .pf{height:100%;border-radius:5px;background:linear-gradient(90deg,#7fd8a6,#b8f0cd);transition:width .6s}
@@ -422,16 +428,18 @@ const lastBank=pid=>[...S.pay].filter(x=>x.bank&&(!pid||x.prop===pid)).sort((a,b
 const MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const sumA=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 const monthEnd=ym=>ymd(new Date(+ym.slice(0,4),+ym.slice(5),0));
+const addM=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const monthsBetween=(a,b)=>{const o=[];for(let m=a;m<=b&&o.length<120;m=addM(m,1))o.push(m);return o};
 const activeIn=(p,ym)=>rented(p)&&+p.rent>0&&!!p.start&&p.start<=monthEnd(ym)&&(!p.end||p.end>=ym+'-01');
-function monthData(ym){
-  const rows=S.prop.filter(p=>activeIn(p,ym)||S.pay.some(x=>x.prop===p.id&&x.period===ym)||S.exp.some(x=>x.prop===p.id&&(x.date||'').startsWith(ym))).map(p=>{
+function monthData(ym,pid){
+  const rows=S.prop.filter(p=>(!pid||p.id===pid)&&(activeIn(p,ym)||S.pay.some(x=>x.prop===p.id&&x.period===ym)||S.exp.some(x=>x.prop===p.id&&(x.date||'').startsWith(ym)))).map(p=>{
     const pp=S.pay.filter(x=>x.prop===p.id&&x.period===ym),got=sumA(pp),exp=activeIn(p,ym)?+p.rent:0,ex=sumA(S.exp.filter(x=>x.prop===p.id&&(x.date||'').startsWith(ym)));
     return {p,exp,got,rest:Math.max(0,exp-got),ex,net:got-ex,dates:pp.map(x=>x.date).filter(Boolean).sort(),banks:[...new Set(pp.map(x=>x.bank||x.method).filter(Boolean))],
       st:!exp?(got?'Ödendi':'—'):got>=exp?'Ödendi':got>0?'Kısmi ödendi':'Ödenmedi'}});
   const tot=k=>rows.reduce((s,r)=>s+r[k],0);
-  return {rows,exp:tot('exp'),got:tot('got'),rest:tot('rest'),ex:tot('ex'),net:tot('net')};
+  return {ym,rows,exp:tot('exp'),got:tot('got'),rest:tot('rest'),ex:tot('ex'),net:tot('net')};
 }
-function yearData(y){const ms=MON.map((_,i)=>monthData(y+'-'+p2(i+1)));const tot=k=>ms.reduce((s,m)=>s+m[k],0);return {ms,exp:tot('exp'),got:tot('got'),rest:tot('rest'),ex:tot('ex'),net:tot('net')}}
+function rangeData(ms,pid){const md=ms.map(m=>monthData(m,pid)),tot=k=>md.reduce((s,m)=>s+m[k],0);return {ms:md,exp:tot('exp'),got:tot('got'),rest:tot('rest'),ex:tot('ex'),net:tot('net')}}
 let xlsxP=null;
 const loadXlsx=()=>xlsxP||(xlsxP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const sc=document.createElement('script');sc.src='xlsx.full.min.js';
   sc.onload=()=>window.XLSX?res(window.XLSX):(xlsxP=null,rej(new Error('Excel modülü yüklenemedi')));sc.onerror=()=>{xlsxP=null;rej(new Error('Excel modülü yüklenemedi; internet bağlantınızı kontrol edin'))};document.head.appendChild(sc)}));
@@ -442,61 +450,78 @@ function mkSheet(X,aoa,widths,money){
   for(let R=1;R<=r.e.r;R++)for(const C of money){const c=ws[X.utils.encode_cell({r:R,c:C})];if(c&&c.t==='n')c.z='#,##0 "₺"'}
   return ws;
 }
-const payRows=f=>[...S.pay].filter(f).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[dTR(x.date),pname(x.prop),prop(x.prop)?.tenant||'',mon(x.period),+x.amount||0,x.bank||x.method||'',x.asset?'Var':'',x.note||'']);
-const expRows=f=>[...S.exp].filter(f).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[dTR(x.date),pname(x.prop),x.cat||'',x.desc||'',+x.amount||0,x.asset?'Var':'']);
+const inMs=(ms,v)=>ms.includes((v||'').slice(0,7));
+const payRows=(ms,pid)=>[...S.pay].filter(x=>(!pid||x.prop===pid)&&ms.includes(x.period)).sort((a,b)=>(a.period+a.date).localeCompare(b.period+b.date)).map(x=>[dTR(x.date),pname(x.prop),prop(x.prop)?.tenant||'',mon(x.period),+x.amount||0,x.bank||x.method||'',x.asset?'Var':'',x.note||'']);
+const expRows=(ms,pid)=>[...S.exp].filter(x=>(!pid||x.prop===pid)&&inMs(ms,x.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[dTR(x.date),pname(x.prop),x.cat||'',x.desc||'',+x.amount||0,x.asset?'Var':'']);
 const PH=['Ödeme tarihi','Mülk','Kiracı','Hangi ayın kirası','Tutar','Banka','Dekont','Not'],EH=['Tarih','Mülk','Kategori','Açıklama','Tutar','Belge'];
-function buildMonth(X,ym){
-  const d=monthData(ym),wb=X.utils.book_new(),title=`${mon(ym)} kira raporu`;
-  const o=[[title],[`Hazırlanma: ${new Date().toLocaleString('tr-TR')}`],[],['Mülk','Kiracı','Beklenen kira','Tahsil edilen','Kalan','Durum','Ödeme tarihi','Banka','Harcama','Net (tahsil − harcama)']];
+const rangeTitle=ms=>ms.length===1?mon(ms[0]):`${mon(ms[0])} – ${mon(ms[ms.length-1])}`;
+function headRows(ms,pid){return [[`${rangeTitle(ms)} kira raporu${pid?' · '+pname(pid):''}`],[`${ms.length} ay · Hazırlanma: ${new Date().toLocaleString('tr-TR')}`],[]]}
+function buildOne(X,ym,pid){
+  const d=monthData(ym,pid),wb=X.utils.book_new(),o=headRows([ym],pid);
+  o.push(['Mülk','Kiracı','Beklenen kira','Tahsil edilen','Kalan','Durum','Ödeme tarihi','Banka','Harcama','Net (tahsil − harcama)']);
   d.rows.forEach(r=>o.push([r.p.name,r.p.tenant||'',r.exp,r.got,r.rest,r.st,r.dates.map(dTR).join(', '),r.banks.join(', '),r.ex,r.net]));
   o.push([],['TOPLAM','',d.exp,d.got,d.rest,'','','',d.ex,d.net]);
   X.utils.book_append_sheet(wb,mkSheet(X,o,[28,22,15,15,13,14,22,18,13,20],[2,3,4,8,9]),'Özet');
-  X.utils.book_append_sheet(wb,mkSheet(X,[PH,...payRows(x=>x.period===ym)],[14,28,22,20,13,16,9,30],[4]),'Ödemeler');
-  X.utils.book_append_sheet(wb,mkSheet(X,[EH,...expRows(x=>(x.date||'').startsWith(ym))],[14,28,18,34,13,9],[4]),'Harcamalar');
+  X.utils.book_append_sheet(wb,mkSheet(X,[PH,...payRows([ym],pid)],[14,28,22,20,13,16,9,30],[4]),'Ödemeler');
+  X.utils.book_append_sheet(wb,mkSheet(X,[EH,...expRows([ym],pid)],[14,28,18,34,13,9],[4]),'Harcamalar');
   return wb;
 }
-function buildYear(X,y){
-  const d=yearData(y),wb=X.utils.book_new();
+function buildRange(X,ms,pid){
+  const d=rangeData(ms,pid),wb=X.utils.book_new(),n=ms.length;
   const props=S.prop.filter(p=>d.ms.some(m=>m.rows.some(r=>r.p.id===p.id)));
-  const o=[[`${y} yılı kira raporu`],[`Hazırlanma: ${new Date().toLocaleString('tr-TR')} · Aylar: o ayın kirası olarak tahsil edilen tutar`],[],['Mülk','Kiracı',...MON,'Toplam tahsil','Beklenen','Kalan','Harcama','Net']];
+  const o=headRows(ms,pid);o[1][0]+=' · Ay sütunları: o ayın kirası olarak tahsil edilen tutar';
+  o.push(['Mülk','Kiracı',...ms.map(mon),'Toplam tahsil','Beklenen','Kalan','Harcama','Net']);
   for(const p of props){const per=d.ms.map(m=>m.rows.find(r=>r.p.id===p.id)||{exp:0,got:0,rest:0,ex:0,net:0}),t=k=>per.reduce((s,r)=>s+r[k],0);
     o.push([p.name,p.tenant||'',...per.map(r=>r.got),t('got'),t('exp'),t('rest'),t('ex'),t('net')])}
   o.push([],['TOPLAM','',...d.ms.map(m=>m.got),d.got,d.exp,d.rest,d.ex,d.net]);
-  X.utils.book_append_sheet(wb,mkSheet(X,o,[28,20,...MON.map(()=>11),14,14,13,13,14],[...MON.map((_,i)=>i+2),14,15,16,17,18]),'Özet');
-  const a=[['Ay','Beklenen','Tahsil edilen','Kalan','Harcama','Net'],...d.ms.map((m,i)=>[MON[i],m.exp,m.got,m.rest,m.ex,m.net]),[],['TOPLAM',d.exp,d.got,d.rest,d.ex,d.net]];
-  X.utils.book_append_sheet(wb,mkSheet(X,a,[12,14,15,13,13,14],[1,2,3,4,5]),'Aylık toplamlar');
-  X.utils.book_append_sheet(wb,mkSheet(X,[PH,...payRows(x=>(x.period||'').startsWith(y+'-'))],[14,28,22,20,13,16,9,30],[4]),'Ödemeler');
-  X.utils.book_append_sheet(wb,mkSheet(X,[EH,...expRows(x=>(x.date||'').startsWith(y+'-'))],[14,28,18,34,13,9],[4]),'Harcamalar');
-  const cat={};S.exp.filter(x=>(x.date||'').startsWith(y+'-')).forEach(x=>cat[x.cat||'Diğer']=(cat[x.cat||'Diğer']||0)+(+x.amount||0));
+  X.utils.book_append_sheet(wb,mkSheet(X,o,[28,20,...ms.map(()=>14),14,14,13,13,14],[...ms.map((_,i)=>i+2),n+2,n+3,n+4,n+5,n+6]),'Özet');
+  const a=[['Ay','Beklenen','Tahsil edilen','Kalan','Harcama','Net'],...d.ms.map(m=>[mon(m.ym),m.exp,m.got,m.rest,m.ex,m.net]),[],['TOPLAM',d.exp,d.got,d.rest,d.ex,d.net]];
+  X.utils.book_append_sheet(wb,mkSheet(X,a,[16,14,15,13,13,14],[1,2,3,4,5]),'Aylık toplamlar');
+  X.utils.book_append_sheet(wb,mkSheet(X,[PH,...payRows(ms,pid)],[14,28,22,20,13,16,9,30],[4]),'Ödemeler');
+  X.utils.book_append_sheet(wb,mkSheet(X,[EH,...expRows(ms,pid)],[14,28,18,34,13,9],[4]),'Harcamalar');
+  const cat={};S.exp.filter(x=>(!pid||x.prop===pid)&&inMs(ms,x.date)).forEach(x=>cat[x.cat||'Diğer']=(cat[x.cat||'Diğer']||0)+(+x.amount||0));
   X.utils.book_append_sheet(wb,mkSheet(X,[['Harcama kategorisi','Tutar'],...Object.entries(cat).sort((a,b)=>b[1]-a[1]),[],['TOPLAM',d.ex]],[24,14],[1]),'Kategoriler');
   return wb;
 }
+const DURS=[['1','1 ay'],['2','2 ay'],['3','3 ay'],['6','6 ay'],['12','1 yıl'],['c','Özel']];
+let rDur='1';
+function rMonths(){const s=$('#rgs')?.value;if(!s)return [];if(rDur==='c'){const e=$('#rge').value;return e&&e>=s?monthsBetween(s,e):[]}return monthsBetween(s,addM(s,+rDur-1))}
 function openReport(){
-  cur={kind:'backup'};const t=today();
-  const ys=[...new Set([t.slice(0,4),...S.pay.map(x=>(x.period||'').slice(0,4)),...S.exp.map(x=>(x.date||'').slice(0,4))].filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
+  cur={kind:'backup'};rDur='1';const t=today();
   $('#mf').innerHTML=`<h3>Excel raporu</h3>
-  <label>Rapor türü<select id="rt"><option value="m">Aylık rapor</option><option value="y">Yıllık rapor</option></select></label>
-  <label id="rmw">Ay<input type="month" id="rm" value="${t.slice(0,7)}"></label>
-  <label id="ryw" hidden>Yıl<select id="ry">${ys.map(y=>`<option>${y}</option>`).join('')}</select></label>
+  <label>Mülk<select id="rgp"><option value="">Tüm mülkler</option>${S.prop.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+  <label>Başlangıç ayı<input type="month" id="rgs" value="${t.slice(0,7)}"></label>
+  <div class="lbl">Süre</div><div class="seg" role="group" aria-label="Süre">${DURS.map(([v,l])=>`<button type="button" data-dur="${v}" aria-pressed="${v==='1'}">${l}</button>`).join('')}</div>
+  <label id="rgew" hidden>Bitiş ayı<input type="month" id="rge" value="${t.slice(0,7)}"></label>
+  <div class="rgl" id="rgl"></div>
   <div class="rpv" id="rp"></div>
   <p class="sub" id="rpn" style="margin:0 0 8px"></p>
   <div class="err" id="err"></div><div class="ok" id="okm"></div>
   <div class="ft"><button type="button" class="btn" data-close>Kapat</button><button type="button" class="btn p" data-xl ${downloads?'':'disabled'}>Excel olarak indir</button></div>`;
   $('#m').classList.add('on');rPrev();
 }
+function setDur(v){
+  rDur=v;document.querySelectorAll('#mf [data-dur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dur===v));
+  $('#rgew').hidden=v!=='c';
+  if(v==='12'){const s=$('#rgs');if(s.value)s.value=s.value.slice(0,4)+'-01'}
+  if(v==='c'){const s=$('#rgs').value,e=$('#rge');if(s&&(!e.value||e.value<s))e.value=addM(s,2)}
+  rPrev();
+}
 function rPrev(){
-  const y=$('#rt')?.value==='y';if(!$('#rp'))return;$('#rmw').hidden=y;$('#ryw').hidden=!y;
-  const k=y?$('#ry').value:$('#rm').value;if(!k){$('#rp').innerHTML='';return}
-  const d=y?yearData(k):monthData(k);
+  if(!$('#rp'))return;const ms=rMonths(),pid=$('#rgp').value;
+  if(!ms.length){$('#rgl').textContent=rDur==='c'?'Bitiş ayı, başlangıç ayından önce olamaz.':'Lütfen başlangıç ayını seçin.';$('#rp').innerHTML='';$('#rpn').textContent='';return}
+  $('#rgl').textContent=`${rangeTitle(ms)} · ${ms.length} ay`;
+  const d=rangeData(ms,pid);
   $('#rp').innerHTML=[['Beklenen kira',d.exp],['Tahsil edilen',d.got,'g'],['Kalan',d.rest,d.rest?'r':''],['Harcama',d.ex],['Net (tahsil − harcama)',d.net,d.net<0?'r':'g']].map(([l,v,c])=>`<div class="${c||''}"><b class="num">${tl(v)}</b><span>${l}</span></div>`).join('');
-  $('#rpn').textContent=y?`${k} yılı · Özet (mülk × ay), Aylık toplamlar, Ödemeler, Harcamalar ve Kategoriler sayfaları`:`${mon(k)} · Özet, Ödemeler ve Harcamalar sayfaları`;
+  $('#rpn').textContent=ms.length===1?'Excel sayfaları: Özet, Ödemeler, Harcamalar':'Excel sayfaları: Özet (mülk × ay), Aylık toplamlar, Ödemeler, Harcamalar, Kategoriler';
 }
 async function doReport(btn){
-  const err=$('#err'),ok=$('#okm'),y=$('#rt').value==='y',k=y?$('#ry').value:$('#rm').value;err.textContent='';ok.textContent='';
-  if(!k){err.textContent='Lütfen bir ay seçin.';return}
+  const err=$('#err'),ok=$('#okm'),ms=rMonths(),pid=$('#rgp').value;err.textContent='';ok.textContent='';
+  if(!ms.length){err.textContent='Lütfen geçerli bir tarih aralığı seçin.';return}
   btn.disabled=true;btn.textContent='Hazırlanıyor…';
-  try{const X=await loadXlsx(),wb=y?buildYear(X,k):buildMonth(X,k),buf=X.write(wb,{bookType:'xlsx',type:'array'});
-    const fn=`Kira-raporu-${k}.xlsx`;
+  try{const X=await loadXlsx(),wb=ms.length===1?buildOne(X,ms[0],pid):buildRange(X,ms,pid),buf=X.write(wb,{bookType:'xlsx',type:'array'});
+    const nm=pid?' '+pname(pid).replace(/[^\p{L}\p{N} _.-]+/gu,' ').replace(/\s+/g,' ').trim():'';
+    const fn=`Kira raporu ${ms[0]}${ms.length>1?'_'+ms[ms.length-1]:''}${nm}.xlsx`;
     await downloads.save({filename:fn,data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
     ok.textContent=`${fn} indirildi.`;
   }catch(x){err.textContent=x?.code==='declined'?'İndirme iptal edildi.':x?.code==='host_unavailable'?'Bu uygulama dosya kaydedemiyor; tarayıcıda açıp tekrar deneyin.':'Rapor hazırlanamadı: '+(x?.message||x?.code||x)}
@@ -573,11 +598,12 @@ document.addEventListener('click',async e=>{
   else if(D.payfor!==undefined){const[pid,per,amt]=D.payfor.split('|');openForm('pay',null,{prop:pid,period:per||today().slice(0,7),amount:amt||prop(pid)?.rent,date:today(),bank:lastBank(pid)})}
   else if(D.quick){const[pid,per,amt]=D.quick.split('|');openForm('pay',null,{prop:pid,period:per,amount:amt,date:today(),bank:lastBank(pid)})}
   else if(D.go){const[k,id]=D.go.split('|');tab=k;fp=id;render();scrollTo(0,0)}
+  else if(D.dur){setDur(D.dur)}
   else if('report' in D)openReport();else if('xl' in D)doReport(t);
   else if('backup' in D)openBackup();else if('dl' in D)doBackup(t);else if('restore' in D)doRestore(t);
   else if('close' in D)close();else if('del' in D)del();
 });
-document.addEventListener('change',e=>{if(e.target.name==='status'&&e.target.closest('#mf'))applyCond();else if(e.target.matches('[data-fp]')){fp=e.target.value;render()}else if(e.target.id==='rf')pickRestore(e.target.files[0]);else if(['rt','rm','ry'].includes(e.target.id))rPrev()});
+document.addEventListener('change',e=>{if(e.target.name==='status'&&e.target.closest('#mf'))applyCond();else if(e.target.matches('[data-fp]')){fp=e.target.value;render()}else if(e.target.id==='rf')pickRestore(e.target.files[0]);else if(['rgp','rgs','rge'].includes(e.target.id))rPrev()});
 $('#mf').addEventListener('submit',save);
 $('#m').addEventListener('click',e=>{if(e.target.id==='m')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#v').classList.contains('on'))closeView();else close()}});
