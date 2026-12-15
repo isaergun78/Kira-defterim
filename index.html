@@ -53,7 +53,7 @@ header .who{font-size:13px;opacity:.75}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header><div class="hw">
-  <div class="top"><h1>Kira Defterim</h1><div class="hr"><span class="who"><span id="pc"></span> <span id="who"></span><br><span id="sync" class="sync" hidden></span></span><button class="hb" data-report>Rapor</button><button class="hb" data-backup>Yedek</button><button class="hb" data-outq hidden>Oturumu kapat</button></div></div>
+  <div class="top"><div><h1>Kira Defterim</h1><div class="clk"><span id="clkt" class="num">--:--:--</span><span id="clkd"></span></div></div><div class="hr"><span class="who"><span id="pc"></span> <span id="who"></span><br><span id="sync" class="sync" hidden></span></span><button class="hb" data-report>Rapor</button><button class="hb" data-backup>Yedek</button><button class="hb" data-outq hidden>Oturumu kapat</button></div></div>
   <div class="kpis" id="kpis">
     <div class="kpi"><b>—</b><span>Bu ay beklenen</span></div><div class="kpi ok2"><b>—</b><span>Bu ay tahsil edilen</span></div>
     <div class="kpi"><b>—</b><span>Geciken</span></div><div class="kpi"><b>—</b><span>Bu yıl harcama</span></div>
@@ -62,7 +62,7 @@ header .who{font-size:13px;opacity:.75}
 </div></header>
 
 <style>
-nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;color:var(--mut);min-height:60px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav button[aria-current=true]{color:var(--pri)}
@@ -147,6 +147,18 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 #auf img{border-radius:16px}#auf h2{margin:10px 0 4px;font-size:24px}#auf label{display:block;text-align:start;font-size:14px;font-weight:600;margin:12px 0}
 #auf input{display:block;width:100%;margin-top:5px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #auf .ok{color:var(--grn)}#aum{min-height:22px;margin-bottom:8px;font-size:14px}
+.clk{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}#clkt{font:700 clamp(22px,5.5vw,30px)/1 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.02em;color:#bfeee0}#clkd{font-size:14px;opacity:.85}
+nav button{font-size:11.5px}
+.agw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.agw{grid-template-columns:minmax(0,1fr)}}
+.agc{padding:14px}.agt{font:700 18px -apple-system,system-ui,sans-serif;margin-bottom:10px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .h{font-size:12px;color:var(--mut);text-align:center;font-weight:600;padding-bottom:2px}
+.dy{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:5px 2px;font-weight:600;font-size:14px}
+.dy.t{border:2px solid var(--pri)}.dy.s{background:var(--pri);color:light-dark(#fff,#071415);border-color:var(--pri)}
+.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:100%}.dots i,.lgd i,.evd{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block;flex:none}.dy.s .dots i{box-shadow:0 0 0 1.5px #fff}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--mut)}.lgd span{display:inline-flex;align-items:center;gap:5px}
+.evl,.evg{display:flex;flex-direction:column;gap:6px}.evg{margin-bottom:12px}.evh{font-weight:700;font-size:14px;margin:4px 0 2px}.evh span{font-weight:500;color:var(--mut);margin-left:4px}
+.ev{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);color:var(--ink);font-size:14px}
+.evd{width:10px;height:10px}.evt{display:flex;flex-direction:column;gap:3px;min-width:0}.evt .pn{font-size:13px;padding:1px 8px 1px 6px}
 .prog{margin-top:14px}.prog .pt{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-bottom:6px}.prog .pb{height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.prog .pf{height:100%;border-radius:5px;background:linear-gradient(90deg,#7fd8a6,#b8f0cd);transition:width .6s}
 
 </style>
@@ -203,7 +215,7 @@ const SAFE=u=>/^\/_blob\//.test(u||'')?u:'#';
 
 let db=null,col=null,assets=null,downloads=null,meta={},tab='ozet',fp='';
 const S={prop:[],pay:[],doc:[],exp:[]};
-const TABS=[['ozet','Özet','M3 12l9-8 9 8M5 10v10h14V10'],['mulk','Mülkler','M4 21V8l8-5 8 5v13M9 21v-6h6v6'],['odeme','Ödemeler','M3 6h18v12H3zM3 10h18M7 15h3'],['belge','Belgeler','M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'],['gider','Harcamalar','M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6']];
+const TABS=[['ozet','Özet','M3 12l9-8 9 8M5 10v10h14V10'],['mulk','Mülkler','M4 21V8l8-5 8 5v13M9 21v-6h6v6'],['odeme','Ödemeler','M3 6h18v12H3zM3 10h18M7 15h3'],['belge','Belgeler','M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'],['gider','Harcamalar','M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6'],['ajanda','Ajanda','M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2']];
 const prop=id=>S.prop.find(p=>p.id===id);
 const rented=p=>p.status!=='Kiralık değil';
 const PAL=['#0f8a8f','#4d5fd6','#a04fc9','#d0467d','#d97a26','#5e8f1f','#2b7fd0','#a0673a','#c23b3b','#2f9e61','#7a5ce0','#b8860b'];
@@ -260,7 +272,7 @@ function render(){
   k[3].firstChild.textContent=tl(S.exp.filter(x=>(x.date||'').startsWith(yr)).reduce((a,x)=>a+(+x.amount||0),0));
   const n=late.length+ca.filter(x=>x.left<=30).length+polAlerts().length;
   $('#nav').innerHTML=TABS.map(([id,l,ic])=>`<button data-tab="${id}" aria-current="${tab===id}"><svg viewBox="0 0 24 24"><path d="${ic}" stroke-linecap="round" stroke-linejoin="round"/></svg>${l}${id==='ozet'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
-  $('#main').innerHTML=({ozet:vOzet,mulk:vMulk,odeme:vOdeme,belge:vBelge,gider:vGider})[tab](d,ca);
+  $('#main').innerHTML=({ozet:vOzet,mulk:vMulk,odeme:vOdeme,belge:vBelge,gider:vGider,ajanda:vAjanda})[tab](d,ca);
 }
 const propSel=()=>S.prop.length>1?`<select class="f" data-fp aria-label="Mülke göre süz"><option value="">Tüm mülkler</option>${S.prop.map(p=>`<option value="${esc(p.id)}" ${fp===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:'';
 const noProp=()=>`<div class="empty card"><h3>Henüz mülk eklemediniz</h3><p>Önce bir mülk ekleyin; kiralar, belgeler ve harcamalar ona bağlanır. Önceki kayıtlarınız varsa yedek dosyasından içeri alın.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn p" data-add="prop">+ Mülk ekle</button><button class="btn" data-backup>Yedekten yükle</button></div></div>`;
@@ -558,6 +570,59 @@ async function doReport(btn){
   btn.disabled=false;btn.textContent='Excel olarak indir';
 }
 
+/* ---------- ajanda ---------- */
+const GUN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const EVC={rent:'var(--amb)',late:'var(--red)',paid:'var(--grn)',pay:'var(--grn)',sbas:'var(--pri)',sbit:'#d4553a',dask:'#7a5ce0',ins:'#2b7fd0',exp:'#8a9799'};
+let agYM=null,agSel=null;
+function agEvents(a,b){
+  const t=today(),o=[];
+  for(const p of S.prop){
+    if(rented(p)&&+p.rent&&p.start){
+      for(let ym=a.slice(0,7);ym<=b.slice(0,7);ym=addM(ym,1)){
+        if(!activeIn(p,ym))continue;const due=dueOf(p,ym);if(!inR(due,a,b)||(p.end&&due>p.end))continue;
+        const paid=sumA(S.pay.filter(x=>x.prop===p.id&&x.period===ym)),rest=+p.rent-paid;
+        const k=rest<=0?'paid':due<t?'late':'rent';
+        o.push({date:due,k,pid:p.id,title:`Kira günü · ${mon(ym)}`,sub:rest<=0?`Ödendi · ${tl(paid)}`:paid>0?`Kalan ${tl(rest)} (kısmi ödendi)`:`${tl(p.rent)}${k==='late'?' · ödenmedi':''}`,act:rest>0?`data-quick="${esc(p.id)}|${ym}|${rest}"`:''});
+      }
+    }
+    const pe=(d,k,title,sub)=>{if(inR(d,a,b))o.push({date:d,k,pid:p.id,title,sub,act:`data-edit="prop|${esc(p.id)}"`})};
+    if(rented(p)){pe(p.start,'sbas','Sözleşme başlangıcı',p.tenant||'');pe(p.end,'sbit','Sözleşme bitişi',p.tenant||'')}
+    pe(p.daskEnd,'dask','DASK bitişi',p.daskNo?'Poliçe '+p.daskNo:'');
+    pe(p.insEnd,'ins','Konut sigortası bitişi',[p.insCo,p.insNo].filter(Boolean).join(' · '));
+  }
+  for(const x of S.pay)if(inR(x.date,a,b))o.push({date:x.date,k:'pay',pid:x.prop,title:`Tahsilat · ${tl(x.amount)}`,sub:`${mon(x.period)} kirası${x.bank?' · '+x.bank:''}`,act:`data-edit="pay|${esc(x.id)}"`});
+  for(const x of S.exp)if(inR(x.date,a,b))o.push({date:x.date,k:'exp',pid:x.prop,title:`Harcama · ${tl(x.amount)}`,sub:[x.cat,x.desc].filter(Boolean).join(' · '),act:`data-edit="exp|${esc(x.id)}"`});
+  const ord={late:0,rent:1,sbit:2,dask:3,ins:4,sbas:5,paid:6,pay:7,exp:8};
+  return o.sort((x,y)=>x.date.localeCompare(y.date)||ord[x.k]-ord[y.k]);
+}
+const evRow=e=>`<button type="button" class="ev" style="--c:${EVC[e.k]}" ${e.act}><span class="evd"></span><span class="evt"><b>${esc(e.title)}</b><span>${pn(e.pid)}${e.sub?' <span class="sub">'+esc(e.sub)+'</span>':''}</span></span></button>`;
+function relDay(d){const n=days(today(),d);return n===0?'bugün':n===1?'yarın':n===-1?'dün':n>0?`${n} gün sonra`:`${-n} gün önce`}
+function vAjanda(){
+  if(!S.prop.length)return `<div class="bar"><h2>Ajanda</h2></div>`+noProp();
+  const t=today(),ym=agYM||t.slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5)-1,first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+  const ev=agEvents(ym+'-01',monthEnd(ym)),by={};ev.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+  const sel=agSel&&agSel.startsWith(ym)?agSel:(t.startsWith(ym)?t:ym+'-01');
+  let cells=GUN.map(g=>`<div class="h">${g}</div>`).join('')+'<div></div>'.repeat(first);
+  for(let d=1;d<=dim;d++){const ds=ym+'-'+p2(d),es=by[ds]||[],ks=[...new Set(es.map(e=>e.k))].slice(0,5);
+    cells+=`<button type="button" class="dy${ds===t?' t':''}${ds===sel?' s':''}" data-agd="${ds}" aria-label="${esc(dLong(ds))}, ${es.length} kayıt"><span>${d}</span><span class="dots">${ks.map(k=>`<i style="--c:${EVC[k]}"></i>`).join('')}</span></button>`}
+  const se=by[sel]||[],ends=agEvents(addD(t,-30),addD(t,365)).filter(e=>['sbit','dask','ins'].includes(e.k)),week=agEvents(t,addD(t,7)).filter(e=>e.k==='rent'),late=agEvents(addD(t,-120),addD(t,-1)).filter(e=>e.k==='late');
+  const grp=list=>{const g={};list.forEach(e=>(g[e.date]=g[e.date]||[]).push(e));return Object.entries(g).map(([d,es])=>`<div class="evg"><div class="evh">${esc(pd(d).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}))} <span>${relDay(d)}</span></div>${es.map(evRow).join('')}</div>`).join('')};
+  return `<div class="bar"><h2>Ajanda</h2><div class="r"><button class="btn s" data-agm="-1" aria-label="Önceki ay">‹</button><button class="btn s" data-agm="0">Bugün</button><button class="btn s" data-agm="1" aria-label="Sonraki ay">›</button></div></div>
+  <div class="agw"><div class="card agc"><div class="agt">${esc(mon(ym))}</div><div class="cal">${cells}</div>
+  <div class="lgd">${[['rent','Kira günü'],['late','Gecikmiş'],['paid','Ödendi'],['sbit','Sözleşme bitişi'],['dask','DASK'],['ins','Sigorta'],['sbas','Sözleşme başı'],['exp','Harcama']].map(([k,l])=>`<span><i style="--c:${EVC[k]}"></i>${l}</span>`).join('')}</div></div>
+  <div><div class="sec" style="margin-top:0">${esc(pd(sel).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}))} · ${relDay(sel)}</div>
+  ${se.length?`<div class="evl">${se.map(evRow).join('')}</div>`:'<p class="sub">Bu gün için kayıt yok.</p>'}</div></div>
+  <div class="sec">Sözleşme, DASK ve sigorta bitişleri (önümüzdeki 12 ay)</div>${ends.length?grp(ends):'<p class="sub">Önümüzdeki 12 ayda biten sözleşme ya da poliçe yok. Bitiş tarihlerini mülk bilgilerine girerseniz burada görünür.</p>'}
+  <div class="sec">Önümüzdeki 7 günün kira günleri</div>${week.length?grp(week):'<p class="sub">Önümüzdeki 7 günde ödenmemiş kira günü yok.</p>'}
+  ${late.length?`<div class="sec">Ödenmemiş geçmiş kiralar</div>${grp(late)}`:''}`;
+}
+/* ---------- dijital saat ---------- */
+function tick(){const n=new Date(),a=$('#clkt'),b=$('#clkd');if(!a)return;
+  a.textContent=n.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  b.textContent=n.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'});
+  if(window.__lastDay&&window.__lastDay!==ymd(n)&&typeof render==='function'&&fuid!==undefined)render();window.__lastDay=ymd(n)}
+setInterval(tick,1000);
+
 /* ---------- yedek ---------- */
 const KINDS=['prop','pay','doc','exp'],okId=s=>typeof s==='string'&&/^[\w-]{1,80}$/.test(s);
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
@@ -622,6 +687,8 @@ document.addEventListener('click',async e=>{
   if(D.view){const i=D.view.indexOf('|');viewFile(D.view.slice(0,i),D.view.slice(i+1));return}
   if('vclose' in D){closeView();return}
   if('vdl' in D){dlView(t);return}
+  if(D.agd){agSel=D.agd;render();return}
+  if(D.agm){if(D.agm==='0'){agYM=null;agSel=today()}else{agYM=addM(agYM||today().slice(0,7),+D.agm);agSel=null}render();return}
   if(D.tab){tab=D.tab;fp='';render();scrollTo(0,0)}
   else if(D.add)openForm(D.add,null,D.add==='pay'?{date:today(),period:today().slice(0,7),amount:prop(fp)?.rent,bank:lastBank(fp)}:D.add==='exp'||D.add==='doc'?{date:today()}:{day:1});
   else if(D.edit){const[k,id]=D.edit.split('|');openForm(k,find(k,id))}
@@ -777,6 +844,7 @@ async function checkMigrate(){
     }catch(x){$('#migt').textContent='Aktarma yarıda kaldı: '+(x?.message||x)+' (tekrar deneyebilirsiniz)';b.disabled=false;b.textContent='Tekrar dene'}};
 }
 (async()=>{
+  tick();
   try{navigator.storage?.persist?.()}catch(_){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   const F=window.FB;
