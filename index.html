@@ -136,6 +136,10 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 .sync{font-size:12px;opacity:.85}.sync.p{color:#ffd58a}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;background:#1d2628;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px}
 #mig{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:11;background:var(--card);border:2px solid var(--pri);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}#mig p{margin:0 0 10px;font-weight:600}
+.ck2{display:flex!important;align-items:center;gap:8px;font-weight:500!important;margin:4px 0 10px!important}.ck2 input{width:20px!important;min-height:20px!important;margin:0!important}
+#lko{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:11;background:var(--card);border:2px solid var(--pri);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}#lko p{margin:0 0 10px;font-weight:600}
+#lock{position:fixed;inset:0;z-index:45;background:var(--band);display:flex;align-items:center;justify-content:center;padding:20px}
+.lkbox{background:var(--card);border-radius:20px;padding:26px 22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}.lkbox img{border-radius:16px}.lkbox h2{margin:10px 0 4px;font-size:24px}.lkbox .btn{margin-top:14px}
 #auth{position:fixed;inset:0;z-index:40;background:var(--band);display:flex;align-items:center;justify-content:center;padding:20px}
 #auf{background:var(--card);border-radius:20px;padding:26px 22px;width:min(400px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #auf img{border-radius:16px}#auf h2{margin:10px 0 4px;font-size:24px}#auf label{display:block;text-align:start;font-size:14px;font-weight:600;margin:12px 0}
@@ -171,9 +175,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 <div id="dlt" hidden style="position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;background:var(--band);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)"><span style="flex:1">Dosya hazır.</span><button class="btn s p" style="background:#fff;color:#0f4c52;border-color:#fff">Kaydet / Paylaş</button></div>
 <div id="toast" hidden></div>
 <div id="mig" hidden><p id="migt"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn s" id="migno">Şimdi değil</button><button type="button" class="btn s p" id="migok">Buluta ekle</button></div></div>
+<div id="lko" class="banner" hidden><p id="lkot"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn s" id="lkono">Hayır</button><button type="button" class="btn s p" id="lkook">Face ID ile aç</button></div></div>
+<div id="lock" hidden><div class="lkbox"><img src="icon-192.png" alt="" width="72" height="72"><h2>Kira Defterim</h2><p class="sub">Kayıtlarınızı görmek için kilidi açın.</p>
+<button type="button" class="btn p" id="lkb" style="width:100%">Face ID ile aç</button><div id="lkm" class="err" style="min-height:22px;margin-top:10px"></div><button type="button" class="lnk" id="lkp">Şifreyle giriş yap</button></div></div>
 <div id="auth" hidden><form id="auf" novalidate><img src="icon-192.png" alt="" width="72" height="72"><h2>Kira Defterim</h2><p class="sub">Kayıtlarınıza ulaşmak için giriş yapın.</p>
 <label>E-posta<input id="aue" type="email" autocomplete="username" inputmode="email"></label><label>Şifre<input id="aup" type="password" autocomplete="current-password"></label>
-<div id="aum" class="err"></div><button class="btn p" id="aub" style="width:100%">Giriş yap</button><button type="button" class="lnk" id="aur" style="margin-top:14px">Şifremi unuttum</button></form></div>
+<label class="ck2"><input type="checkbox" id="aurm" checked> Beni hatırla</label><div id="aum" class="err"></div><button class="btn p" id="aub" style="width:100%">Giriş yap</button><button type="button" class="lnk" id="aur" style="margin-top:14px">Şifremi unuttum</button></form></div>
 <div id="v" role="dialog" aria-modal="true" aria-label="Belge görüntüleyici"><div class="vh"><b id="vt">Belge</b><button class="btn s" data-vdl>İndir / Paylaş</button><button class="btn s p" data-vclose>Kapat</button></div><div id="vb"></div></div>
 <script src="fb.js"></script>
 <script>
@@ -562,7 +569,7 @@ function openBackup(){
   <button type="button" class="btn p" data-dl style="margin-top:6px" ${downloads?'':'disabled'}>Yedeği indir</button>${downloads?'':'<p>İndirme bu görünümde kullanılamıyor; sayfayı tarayıcıda açın.</p>'}</div>
   <div class="bk"><b>Yedekten geri yükle</b><p>Daha önce indirdiğiniz yedek dosyasını (.json) seçin. Claude'daki Kira Defterim'in ve eski kira takip programınızın yedekleri de kabul edilir. Mevcut kayıtlarınız silinmez: eksik kayıtlar eklenir, aynı kayıtlar yedekteki haliyle güncellenir.</p>
   <label>Yedek dosyası<input type="file" id="rf" accept=".json,application/json"></label><div id="rs"></div></div>
-  <div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft">${mode==='cloud'?'<button type="button" class="btn d" data-logout style="margin-right:auto">Çıkış yap</button>':''}<button type="button" class="btn" data-close>Kapat</button></div>`;
+  ${mode==='cloud'?`<div class="bk" id="lkset"><b>Face ID ile giriş</b><p>Uygulama açılırken şifre yerine Face ID (ya da parmak izi) sorulur. 5 dakikadan uzun arka planda kalınca yeniden sorar.</p><button type="button" class="btn" data-lockt>${lockOn()?'Face ID kilidini kapat':'Face ID kilidini aç'}</button></div>`:''}<div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft">${mode==='cloud'?'<button type="button" class="btn d" data-logout style="margin-right:auto">Çıkış yap</button>':''}<button type="button" class="btn" data-close>Kapat</button></div>`;
   $('#m').classList.add('on');
 }
 async function doBackup(btn){
@@ -622,6 +629,7 @@ document.addEventListener('click',async e=>{
   else if(D.pre){setPre(D.pre)}
   else if('report' in D)openReport();else if('xl' in D)doReport(t);
   else if('logout' in D){close();window.__cikis?.()}
+  else if('lockt' in D){if(lockOn()){disableLock();t.textContent='Face ID kilidini aç';$('#okm').textContent='Face ID kilidi kapatıldı.'}else{if(!(await lockSupported())){$('#err').textContent='Bu cihazda Face ID / parmak izi kullanılamıyor.';return}try{await enableLock($('#who').textContent);t.textContent='Face ID kilidini kapat';$('#okm').textContent='Face ID kilidi açıldı.'}catch(x){$('#err').textContent='Açılamadı: '+(x?.name==='NotAllowedError'?'iptal edildi':(x?.message||x))}}}
   else if('backup' in D)openBackup();else if('dl' in D)doBackup(t);else if('restore' in D)doRestore(t);
   else if('close' in D)close();else if('del' in D)del();
 });
@@ -701,6 +709,38 @@ function convertOld(src){
       items.push({kind:'pay',id:pid+'-'+k,prop:pid,period:k,amount:n(v.tutar),date:tr(v.tarih),bank:'',note:''})}}
   return{app:'kira-defterim',v:1,created:'',items,files:{}};
 }
+/* ---------- Face ID / parmak izi kilidi (cihazın kendi kilidi; şifre yerine) ---------- */
+const LK=()=>'kd-kilit-'+fuid;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const toB64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let unlocked=false,hiddenAt=0;
+async function lockSupported(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(_){return false}}
+const lockOn=()=>{try{return !!localStorage.getItem(LK())}catch(_){return false}};
+async function enableLock(email){
+  const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Kira Defterim',id:location.hostname},
+    user:{id:rnd(16),name:email||'kira-defterim',displayName:email||'Kira Defterim'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
+  localStorage.setItem(LK(),toB64u(c.rawId));unlocked=true;
+}
+function disableLock(){try{localStorage.removeItem(LK())}catch(_){}}
+function showLock(){if(!lockOn())return;unlocked=false;$('#lock').hidden=false;$('#lkm').textContent=''}
+async function tryUnlock(){
+  const m=$('#lkm');m.textContent='';
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:fromB64u(localStorage.getItem(LK()))}],userVerification:'required',timeout:60000}});
+    unlocked=true;$('#lock').hidden=true}
+  catch(x){m.textContent=x?.name==='NotAllowedError'?'Doğrulama iptal edildi. Tekrar deneyin ya da şifreyle girin.':'Face ID ile açılamadı: '+(x?.message||x)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(fuid&&lockOn()&&hiddenAt&&Date.now()-hiddenAt>5*60*1000)showLock()});
+async function offerLock(email){
+  if(lockOn()||!(await lockSupported()))return;
+  try{if(localStorage.getItem('kd-kilit-sorma-'+fuid))return}catch(_){}
+  const box=$('#lko');box.hidden=false;$('#lkot').textContent='Bir dahaki sefere şifre yazmadan, Face ID ile açılsın mı?';
+  const ok=$('#lkook'),no=$('#lkono');ok.hidden=false;ok.disabled=false;ok.textContent='Face ID ile aç';no.textContent='Hayır';
+  no.onclick=()=>{box.hidden=true;try{localStorage.setItem('kd-kilit-sorma-'+fuid,'1')}catch(_){}};
+  ok.onclick=async()=>{try{await enableLock(email);$('#lkot').textContent='Face ID açıldı. Uygulamayı açtığınızda Face ID ile gireceksiniz.';ok.hidden=true;no.textContent='Kapat';setTimeout(()=>box.hidden=true,4000)}
+    catch(x){$('#lkot').textContent='Face ID açılamadı: '+(x?.name==='NotAllowedError'?'iptal edildi':(x?.message||x))}};
+}
 function start(){
   col.onSnapshot(snap=>{for(const k in S)S[k]=[];
     meta={};snap.docs.forEach(d=>{const x=d.data();if(d.id==='meta')meta={...x};else if(S[x.kind])S[x.kind].push({...x,id:d.id})});
@@ -713,7 +753,7 @@ function showAuth(auth,F){
   const msg=(t,c)=>{const m=$('#aum');m.textContent=t;m.className=c||'err'};
   const tr=e=>({'auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/user-not-found':'Bu e-posta ile kayıtlı kullanıcı yok.','auth/invalid-email':'E-posta adresi geçersiz.','auth/too-many-requests':'Çok fazla deneme yapıldı; birkaç dakika sonra tekrar deneyin.','auth/network-request-failed':'İnternet bağlantısı yok.'})[e?.code]||('Giriş yapılamadı: '+(e?.code||e?.message||e));
   $('#auf').onsubmit=async e=>{e.preventDefault();const em=$('#aue').value.trim(),pw=$('#aup').value;if(!em||!pw){msg('E-posta ve şifreyi girin.');return}
-    const b=$('#aub');b.disabled=true;b.textContent='Giriş yapılıyor…';try{await F.signInWithEmailAndPassword(auth,em,pw)}catch(x){msg(tr(x))}b.disabled=false;b.textContent='Giriş yap'};
+    const b=$('#aub');b.disabled=true;b.textContent='Giriş yapılıyor…';try{await F.setPersistence(auth,$('#aurm').checked?F.indexedDBLocalPersistence:F.browserSessionPersistence);window.__pwLogin=em;await F.signInWithEmailAndPassword(auth,em,pw)}catch(x){window.__pwLogin=null;msg(tr(x))}b.disabled=false;b.textContent='Giriş yap'};
   $('#aur').onclick=async()=>{const em=$('#aue').value.trim();if(!em){msg('Önce e-posta adresinizi yazın.');return}
     try{await F.sendPasswordResetEmail(auth,em);msg('Şifre yenileme bağlantısı e-postanıza gönderildi.','ok')}catch(x){msg(tr(x))}};
 }
@@ -742,11 +782,13 @@ async function checkMigrate(){
   const auth=F.initializeAuth(app,{persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]});
   fdb=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
   window.__cikis=()=>F.signOut(auth);
+  $('#lkb').onclick=tryUnlock;$('#lkp').onclick=()=>{disableLock();F.signOut(auth)};
   $('#main').innerHTML='<p class="empty">Yükleniyor…</p>';
   F.onAuthStateChanged(auth,u=>{
     if(u){$('#auth').hidden=true;$('#who').textContent=u.email||'';
-      if(fuid!==u.uid){fuid=u.uid;if(unsub){unsub();unsub=null}useCloud(F,u.uid);start();checkMigrate()}}
-    else{fuid=null;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
+      if(fuid!==u.uid){fuid=u.uid;if(unsub){unsub();unsub=null}useCloud(F,u.uid);start();checkMigrate();
+        if(window.__pwLogin){unlocked=true;window.__pwLogin=null;offerLock(u.email)}else if(lockOn()&&!unlocked)showLock()}}
+    else{fuid=null;unlocked=false;$('#lock').hidden=true;$('#lko').hidden=true;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
   });
   addEventListener('online',()=>{if(mode==='cloud')toast('İnternet bağlandı, kayıtlar eşleniyor.')});
 })();
