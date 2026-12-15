@@ -630,7 +630,7 @@ const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=
 let pending=null;
 function openBackup(){
   cur={kind:'backup'};pending=null;const lb=meta.lastBackup;
-  $('#mf').innerHTML=`<h3>Yedekleme</h3><p class="sub" style="margin:-6px 0 14px">${mode==='cloud'?'Kayıtlarınız bulutta (Firebase) saklanıyor ve giriş yaptığınız her cihazda eşleniyor. Yine de ara sıra yedek indirmeniz önerilir.':'Verileriniz yalnızca bu cihazda saklanır. Telefon kaybolursa ya da uygulama silinirse kayıtlar gider; ayda bir yedek indirip iCloud Drive, Google Drive veya e-postanızda saklayın.'}</p>
+  $('#mf').innerHTML=`<h3>Yedekleme <span class="sub" style="font-size:12px;font-weight:500">sürüm 11</span></h3><p class="sub" style="margin:-6px 0 14px">${mode==='cloud'?'Kayıtlarınız bulutta (Firebase) saklanıyor ve giriş yaptığınız her cihazda eşleniyor. Yine de ara sıra yedek indirmeniz önerilir.':'Verileriniz yalnızca bu cihazda saklanır. Telefon kaybolursa ya da uygulama silinirse kayıtlar gider; ayda bir yedek indirip iCloud Drive, Google Drive veya e-postanızda saklayın.'}</p>
   <div class="bk"><b>Yedeği indir</b><p>Tüm mülk, ödeme, belge ve harcama kayıtlarınız tek bir dosyaya kaydedilir. ${lb?`Son yedek: ${trd(lb)}.`:'Henüz yedek alınmadı.'}</p>
   <label class="ck"><input type="checkbox" id="wf" checked> Yüklenen belgeleri (PDF, fotoğraf) de dahil et</label>
   <button type="button" class="btn p" data-dl style="margin-top:6px" ${downloads?'':'disabled'}>Yedeği indir</button>${downloads?'':'<p>İndirme bu görünümde kullanılamıyor; sayfayı tarayıcıda açın.</p>'}</div>
@@ -846,7 +846,13 @@ async function checkMigrate(){
 (async()=>{
   tick();
   try{navigator.storage?.persist?.()}catch(_){}
-  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});chk();setInterval(chk,30*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+  }).catch(()=>{});
+    let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;
+      const busy=$('#m').classList.contains('on');if(busy){toast('Yeni sürüm hazır; işinizi bitirince uygulamayı yeniden açın.')}else location.reload()});}
   const F=window.FB;
   if(!FIREBASE_CONFIG||!F){useLocal();start();if(FIREBASE_CONFIG&&!F)toast('Bulut bağlantısı yüklenemedi; bu cihazdaki kayıtlar gösteriliyor.');return}
   const app=F.initializeApp(FIREBASE_CONFIG);
