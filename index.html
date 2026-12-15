@@ -790,7 +790,7 @@ async function checkMigrate(){
   F.onAuthStateChanged(auth,u=>{
     if(u){$('#auth').hidden=true;$('#who').textContent=u.email||'';$('[data-outq]').hidden=false;
       if(fuid!==u.uid){fuid=u.uid;if(unsub){unsub();unsub=null}useCloud(F,u.uid);start();checkMigrate();
-        if(window.__pwLogin){unlocked=true;window.__pwLogin=null;offerLock(u.email)}else if(lockOn()&&!unlocked)showLock()}}
+        if(window.__pwLogin){unlocked=true;window.__pwLogin=null;offerLock(u.email)}else if(lockOn()&&!unlocked)showLock();else setTimeout(()=>offerLock(u.email),1500)}}
     else{fuid=null;unlocked=false;$('#lock').hidden=true;$('#lko').hidden=true;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('[data-outq]').hidden=true;$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
   });
   addEventListener('online',()=>{if(mode==='cloud')toast('İnternet bağlandı, kayıtlar eşleniyor.')});
