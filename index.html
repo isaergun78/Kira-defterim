@@ -159,6 +159,7 @@ nav button{font-size:11.5px}
 .evl,.evg{display:flex;flex-direction:column;gap:6px}.evg{margin-bottom:12px}.evh{font-weight:700;font-size:14px;margin:4px 0 2px}.evh span{font-weight:500;color:var(--mut);margin-left:4px}
 .ev{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);color:var(--ink);font-size:14px}
 .evd{width:10px;height:10px}.evt{display:flex;flex-direction:column;gap:3px;min-width:0}.evt .pn{font-size:13px;padding:1px 8px 1px 6px}
+.snl{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}.snr{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.snr b{display:block;font-size:14px}.snr .sub{font-size:12px}.sna{display:flex;gap:6px}
 .prog{margin-top:14px}.prog .pt{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-bottom:6px}.prog .pb{height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.prog .pf{height:100%;border-radius:5px;background:linear-gradient(90deg,#7fd8a6,#b8f0cd);transition:width .6s}
 
 </style>
@@ -630,14 +631,21 @@ const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=
 let pending=null;
 function openBackup(){
   cur={kind:'backup'};pending=null;const lb=meta.lastBackup;
-  $('#mf').innerHTML=`<h3>Yedekleme <span class="sub" style="font-size:12px;font-weight:500">sürüm 11</span></h3><p class="sub" style="margin:-6px 0 14px">${mode==='cloud'?'Kayıtlarınız bulutta (Firebase) saklanıyor ve giriş yaptığınız her cihazda eşleniyor. Yine de ara sıra yedek indirmeniz önerilir.':'Verileriniz yalnızca bu cihazda saklanır. Telefon kaybolursa ya da uygulama silinirse kayıtlar gider; ayda bir yedek indirip iCloud Drive, Google Drive veya e-postanızda saklayın.'}</p>
+  $('#mf').innerHTML=`<h3>Yedekleme <span class="sub" style="font-size:12px;font-weight:500">sürüm 12</span></h3><p class="sub" style="margin:-6px 0 14px">${mode==='cloud'?'Kayıtlarınız bulutta (Firebase) saklanıyor ve giriş yaptığınız her cihazda eşleniyor. Yine de ara sıra yedek indirmeniz önerilir.':'Verileriniz yalnızca bu cihazda saklanır. Telefon kaybolursa ya da uygulama silinirse kayıtlar gider; ayda bir yedek indirip iCloud Drive, Google Drive veya e-postanızda saklayın.'}</p>
   <div class="bk"><b>Yedeği indir</b><p>Tüm mülk, ödeme, belge ve harcama kayıtlarınız tek bir dosyaya kaydedilir. ${lb?`Son yedek: ${trd(lb)}.`:'Henüz yedek alınmadı.'}</p>
   <label class="ck"><input type="checkbox" id="wf" checked> Yüklenen belgeleri (PDF, fotoğraf) de dahil et</label>
   <button type="button" class="btn p" data-dl style="margin-top:6px" ${downloads?'':'disabled'}>Yedeği indir</button>${downloads?'':'<p>İndirme bu görünümde kullanılamıyor; sayfayı tarayıcıda açın.</p>'}</div>
   <div class="bk"><b>Yedekten geri yükle</b><p>Daha önce indirdiğiniz yedek dosyasını (.json) seçin. Claude'daki Kira Defterim'in ve eski kira takip programınızın yedekleri de kabul edilir. Mevcut kayıtlarınız silinmez: eksik kayıtlar eklenir, aynı kayıtlar yedekteki haliyle güncellenir.</p>
   <label>Yedek dosyası<input type="file" id="rf" accept=".json,application/json"></label><div id="rs"></div></div>
+  ${mode==='cloud'?`<div class="bk"><b>Otomatik yedekler</b><p>Her akşam 20:00'den sonra uygulama açık olduğunda (ya da ertesi gün ilk açılışta) kayıtlarınızın bir kopyası buluta kendiliğinden alınır. Son 30 günün yedekleri saklanır; yanlışlıkla silinen ya da değişen bir kaydı buradan geri getirebilirsiniz.</p><div id="snl" class="snl"><p class="sub">Yükleniyor…</p></div><button type="button" class="btn" data-snnow style="margin-top:8px">Şimdi yedek al</button></div>`:''}
   ${mode==='cloud'?`<div class="bk" id="lkset"><b>Face ID ile giriş</b><p>Uygulama açılırken şifre yerine Face ID (ya da parmak izi) sorulur. 5 dakikadan uzun arka planda kalınca yeniden sorar.</p><button type="button" class="btn" data-lockt>${lockOn()?'Face ID kilidini kapat':'Face ID kilidini aç'}</button></div>`:''}<div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft">${mode==='cloud'?'<button type="button" class="btn d" data-logout style="margin-right:auto">Oturumu kapat</button>':''}<button type="button" class="btn" data-close>Kapat</button></div>`;
-  $('#m').classList.add('on');
+  $('#m').classList.add('on');if(mode==='cloud')snapList();
+}
+async function snapList(){
+  const el=$('#snl');if(!el||!snaps)return;
+  try{const l=await snaps.list();if(!$('#snl'))return;
+    el.innerHTML=l.length?l.slice(0,40).map(b=>`<div class="snr"><div><b>${esc(b.label==='Otomatik'?dLong(b.id.slice(0,10)):b.label)}</b><span class="sub">${esc(new Date(b.at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${b.props||0} mülk, ${b.pays||0} ödeme, ${b.exps||0} harcama</span></div><div class="sna"><button type="button" class="btn s" data-sndl="${esc(b.id)}">İndir</button><button type="button" class="btn s" data-snrs="${esc(b.id)}">Geri dön</button></div></div>`).join(''):'<p class="sub">Henüz otomatik yedek yok. İlk yedek bu akşam 20:00\'den sonra alınacak; isterseniz şimdi de alabilirsiniz.</p>';
+  }catch(x){el.innerHTML=`<p class="sub">Yedek listesi alınamadı: ${esc(x?.message||x)}</p>`}
 }
 async function doBackup(btn){
   const err=$('#err'),ok=$('#okm'),wf=$('#wf').checked;err.textContent='';ok.textContent='';btn.disabled=true;
@@ -699,6 +707,10 @@ document.addEventListener('click',async e=>{
   else if('report' in D)openReport();else if('xl' in D)doReport(t);
   else if('outq' in D){cur={kind:'backup'};$('#mf').innerHTML=`<h3>Oturumu kapat</h3><p>${esc($('#who').textContent)} hesabından çıkış yapılsın mı?</p><p class="sub">Kayıtlarınız bulutta kalır. Tekrar girmek için e-posta ve şifreniz gerekir.</p><div class="ft"><button type="button" class="btn" data-close>Vazgeç</button><button type="button" class="btn p" data-logout>Oturumu kapat</button></div>`;$('#m').classList.add('on')}
   else if('logout' in D){close();window.__cikis?.()}
+  else if('snnow' in D){if(!snaps)return;t.disabled=true;t.textContent='Yedek alınıyor…';try{const n=new Date();await snaps.make(ymd(n)+'-'+p2(n.getHours())+p2(n.getMinutes())+'-elle','Elle alınan yedek');await snaps.prune();$('#okm').textContent='Yedek buluta alındı.';snapList()}catch(x){$('#err').textContent='Yedek alınamadı: '+(x?.message||x)}t.disabled=false;t.textContent='Şimdi yedek al'}
+  else if(D.sndl){t.disabled=true;try{const items=await snaps.load(D.sndl);await downloads.save({filename:`kira-defterim-otomatik-yedek-${D.sndl}.json`,data:JSON.stringify({app:'kira-defterim',v:1,created:new Date().toISOString(),items,files:{}})})}catch(x){if(x?.code!=='declined')$('#err').textContent='İndirilemedi: '+(x?.message||x?.code||x)}t.disabled=false}
+  else if(D.snrs){if(t.dataset.sure!=='1'){document.querySelectorAll('[data-snrs]').forEach(b=>{b.dataset.sure='';b.textContent='Geri dön'});t.dataset.sure='1';t.textContent='Emin misiniz? Tekrar dokunun';return}
+    t.disabled=true;t.textContent='Geri dönülüyor…';try{const n=await snaps.restore(D.snrs);$('#okm').textContent=`Kayıtlar bu yedeğe döndürüldü (${n} kayıt). Önceki hali de "Geri dönüş öncesi" olarak saklandı.`;snapList()}catch(x){$('#err').textContent='Geri dönülemedi: '+(x?.message||x);t.disabled=false;t.textContent='Geri dön'}}
   else if('lockt' in D){if(lockOn()){disableLock();t.textContent='Face ID kilidini aç';$('#okm').textContent='Face ID kilidi kapatıldı.'}else{if(!(await lockSupported())){$('#err').textContent='Bu cihazda Face ID / parmak izi kullanılamıyor.';return}try{await enableLock($('#who').textContent);t.textContent='Face ID kilidini kapat';$('#okm').textContent='Face ID kilidi açıldı.'}catch(x){$('#err').textContent='Açılamadı: '+(x?.name==='NotAllowedError'?'iptal edildi':(x?.message||x))}}}
   else if('backup' in D)openBackup();else if('dl' in D)doBackup(t);else if('restore' in D)doRestore(t);
   else if('close' in D)close();else if('del' in D)del();
@@ -739,18 +751,53 @@ const CH=700000;
 function setSync(pending,cache){const e=$('#sync');if(!e)return;e.hidden=false;
   e.textContent=pending?(navigator.onLine?'⟳ Buluta gönderiliyor…':'Çevrimdışı · değişiklikler internet gelince gönderilecek'):(cache&&!navigator.onLine?'Çevrimdışı · son kayıtlar gösteriliyor':'☁ Tüm kayıtlar bulutta');
   e.className='sync'+(pending?' p':'')}
+/* ---------- otomatik bulut yedekleri: users/{uid}/backups/{anahtar} (+ c/{parça}) ---------- */
+let snaps=null,cloudFresh=false,snapBusy=false;
+function makeSnaps(F,db,user){
+  const bcol=F.collection(db,'users',user,'backups'),bref=k=>F.doc(bcol,k),cref=(k,i)=>F.doc(db,'users',user,'backups',k,'c',String(i).padStart(4,'0'));
+  const all=()=>[...KINDS.flatMap(k=>S[k]),...(meta&&meta.id?[meta]:[])].map(x=>({...x}));
+  return {
+    key(){const n=new Date();if(n.getHours()>=20)return ymd(n);const y=new Date(n);y.setDate(y.getDate()-1);return ymd(y)},
+    async make(k,label){const items=all(),s=JSON.stringify(items),n=Math.max(1,Math.ceil(s.length/CH));
+      for(let i=0;i<n;i++)await F.setDoc(cref(k,i),{d:s.slice(i*CH,(i+1)*CH)});
+      await F.setDoc(bref(k),{at:Date.now(),n,count:items.length,label,props:S.prop.length,pays:S.pay.length,docs:S.doc.length,exps:S.exp.length});return k},
+    async list(){const q=await F.getDocs(bcol);return q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0))},
+    async load(k){const m=await F.getDoc(bref(k));if(!m.exists())throw new Error('Yedek bulunamadı');const cs=await F.getDocs(F.collection(db,'users',user,'backups',k,'c'));
+      const parts=cs.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(d=>d.data().d);if(parts.length<m.data().n)throw new Error('Yedeğin tamamı inmedi; internet bağlantısını kontrol edin');return JSON.parse(parts.join(''))},
+    async drop(k,n){for(let i=0;i<(n||1);i++)await F.deleteDoc(cref(k,i)).catch(()=>{});await F.deleteDoc(bref(k)).catch(()=>{})},
+    async prune(){const l=await this.list(),auto=l.filter(b=>b.label==='Otomatik'),other=l.filter(b=>b.label!=='Otomatik');
+      for(const b of [...auto.slice(30),...other.slice(10)])await this.drop(b.id,b.n)},
+    async ensure(){
+      if(snapBusy||!cloudFresh||!navigator.onLine)return;const items=all();if(!items.length)return;
+      snapBusy=true;try{const k=this.key(),m=await F.getDocFromServer(bref(k)).catch(()=>null);if(!m||m.exists())return;
+        await this.make(k,'Otomatik');await this.prune();await purgeFiles()}catch(_){}finally{snapBusy=false}
+    },
+    async restore(k){
+      const items=await this.load(k),ids=new Set(items.map(x=>x.id)),n=new Date();
+      await this.make(ymd(n)+'-'+p2(n.getHours())+p2(n.getMinutes())+'-once','Geri dönüş öncesi');
+      for(const x of KINDS.flatMap(kk=>S[kk]))if(!ids.has(x.id))await col.doc(x.id).delete();
+      for(const x of items)await col.doc(x.id).set(x);
+      return items.length;
+    }
+  };
+}
+/* silinen belgeler 35 gün saklanır (yedekten geri dönülebilsin diye), sonra temizlenir */
+let purgeFiles=async()=>{};
 function useCloud(F,user){
   mode='cloud';const db=fdb,items=F.collection(db,'users',user,'items'),files=F.collection(db,'users',user,'files');
   const fail=e=>toast('Buluta kaydedilemedi: '+(e?.code==='permission-denied'?'izin yok (Firestore kurallarını kontrol edin)':(e?.message||e)));
   const cdoc=(id,i)=>F.doc(db,'users',user,'files',id,'c',String(i).padStart(4,'0'));
-  col={onSnapshot:(cb,er)=>{unsub=F.onSnapshot(items,{includeMetadataChanges:true},snap=>{setSync(snap.metadata.hasPendingWrites,snap.metadata.fromCache);cb({docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()}))})},er)},
+  col={onSnapshot:(cb,er)=>{unsub=F.onSnapshot(items,{includeMetadataChanges:true},snap=>{setSync(snap.metadata.hasPendingWrites,snap.metadata.fromCache);if(!snap.metadata.fromCache&&!cloudFresh){cloudFresh=true;setTimeout(()=>snaps?.ensure(),4000)}cb({docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()}))})},er)},
     doc:id=>({set:o=>{F.setDoc(F.doc(items,id),JSON.parse(JSON.stringify({...o,id}))).catch(fail);return Promise.resolve()},
              delete:()=>{F.deleteDoc(F.doc(items,id)).catch(fail);return Promise.resolve()}})};
   assets={upload:async b=>{b=await shrink(b);const id=uid(),s=await b64(b),n=Math.max(1,Math.ceil(s.length/CH));
       for(let i=0;i<n;i++)F.setDoc(cdoc(id,i),{d:s.slice(i*CH,(i+1)*CH)}).catch(fail);
       F.setDoc(F.doc(files,id),{type:b.type||'application/octet-stream',size:b.size,n,at:Date.now()}).catch(fail);return{id}},
     list:async()=>({assets:(await F.getDocs(files)).docs.map(d=>({id:d.id}))}),
-    remove:async id=>{try{const m=await F.getDoc(F.doc(files,id)),n=m.exists()?m.data().n:0;for(let i=0;i<n;i++)F.deleteDoc(cdoc(id,i)).catch(()=>{});F.deleteDoc(F.doc(files,id)).catch(()=>{})}catch(_){}}};
+    remove:async id=>{F.setDoc(F.doc(files,id),{deleted:Date.now()},{merge:true}).catch(()=>{})}};
+  snaps=makeSnaps(F,db,user);
+  purgeFiles=async()=>{try{const used=new Set(KINDS.flatMap(k=>S[k].flatMap(x=>assetKeys(x).map(a=>x[a])))),lim=Date.now()-35*864e5,q=await F.getDocs(files);
+    for(const d of q.docs){const v=d.data();if(v.deleted&&v.deleted<lim&&!used.has(d.id)){for(let i=0;i<(v.n||1);i++)await F.deleteDoc(cdoc(d.id,i)).catch(()=>{});await F.deleteDoc(d.ref).catch(()=>{})}}}catch(_){}};
   getFile=async id=>{const m=await F.getDoc(F.doc(files,id));if(!m.exists())throw new Error('Dosya bulunamadı');const {type,n}=m.data();
     const cs=await F.getDocs(F.collection(db,'users',user,'files',id,'c')),parts=cs.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(d=>d.data().d);
     if(parts.length<n)throw new Error('Dosyanın tamamı henüz inmedi; internet bağlantısını kontrol edin');return unb64(parts.join(''),type)};
@@ -865,9 +912,10 @@ async function checkMigrate(){
     if(u){$('#auth').hidden=true;$('#who').textContent=u.email||'';$('[data-outq]').hidden=false;
       if(fuid!==u.uid){fuid=u.uid;if(unsub){unsub();unsub=null}useCloud(F,u.uid);start();checkMigrate();
         if(window.__pwLogin){unlocked=true;window.__pwLogin=null;offerLock(u.email)}else if(lockOn()&&!unlocked)showLock();else setTimeout(()=>offerLock(u.email),1500)}}
-    else{fuid=null;unlocked=false;$('#lock').hidden=true;$('#lko').hidden=true;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('[data-outq]').hidden=true;$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
+    else{fuid=null;unlocked=false;snaps=null;cloudFresh=false;$('#lock').hidden=true;$('#lko').hidden=true;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('[data-outq]').hidden=true;$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
   });
-  addEventListener('online',()=>{if(mode==='cloud')toast('İnternet bağlandı, kayıtlar eşleniyor.')});
+  addEventListener('online',()=>{if(mode==='cloud'){toast('İnternet bağlandı, kayıtlar eşleniyor.');setTimeout(()=>snaps?.ensure(),5000)}});
+  setInterval(()=>snaps?.ensure(),10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>snaps?.ensure(),3000)});
 })();
 }
 </script>
