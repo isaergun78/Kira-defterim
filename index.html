@@ -39,6 +39,8 @@ header{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{font-size:clamp(26px,6vw,36px);font-weight:800}
 header .who{font-size:13px;opacity:.75}
+.hr{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.hb{white-space:nowrap}
+@media(max-width:600px){.hr{width:100%;justify-content:flex-start}.hr .who{flex-basis:100%}}
 .hb{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-weight:600}
 .bk{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}.bk p{margin:4px 0 12px;font-size:14px;color:var(--mut)}
 .bk .ck{display:flex!important;gap:8px;align-items:center;font-weight:500!important}.bk .ck input{width:20px!important;min-height:20px!important;margin:0!important}
@@ -51,7 +53,7 @@ header .who{font-size:13px;opacity:.75}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header><div class="hw">
-  <div class="top"><h1>Kira Defterim</h1><div style="display:flex;gap:12px;align-items:center"><span class="who"><span id="pc"></span> <span id="who"></span><br><span id="sync" class="sync" hidden></span></span><button class="hb" data-report>Rapor</button><button class="hb" data-backup>Yedek</button></div></div>
+  <div class="top"><h1>Kira Defterim</h1><div class="hr"><span class="who"><span id="pc"></span> <span id="who"></span><br><span id="sync" class="sync" hidden></span></span><button class="hb" data-report>Rapor</button><button class="hb" data-backup>Yedek</button><button class="hb" data-outq hidden>Oturumu kapat</button></div></div>
   <div class="kpis" id="kpis">
     <div class="kpi"><b>—</b><span>Bu ay beklenen</span></div><div class="kpi ok2"><b>—</b><span>Bu ay tahsil edilen</span></div>
     <div class="kpi"><b>—</b><span>Geciken</span></div><div class="kpi"><b>—</b><span>Bu yıl harcama</span></div>
@@ -569,7 +571,7 @@ function openBackup(){
   <button type="button" class="btn p" data-dl style="margin-top:6px" ${downloads?'':'disabled'}>Yedeği indir</button>${downloads?'':'<p>İndirme bu görünümde kullanılamıyor; sayfayı tarayıcıda açın.</p>'}</div>
   <div class="bk"><b>Yedekten geri yükle</b><p>Daha önce indirdiğiniz yedek dosyasını (.json) seçin. Claude'daki Kira Defterim'in ve eski kira takip programınızın yedekleri de kabul edilir. Mevcut kayıtlarınız silinmez: eksik kayıtlar eklenir, aynı kayıtlar yedekteki haliyle güncellenir.</p>
   <label>Yedek dosyası<input type="file" id="rf" accept=".json,application/json"></label><div id="rs"></div></div>
-  ${mode==='cloud'?`<div class="bk" id="lkset"><b>Face ID ile giriş</b><p>Uygulama açılırken şifre yerine Face ID (ya da parmak izi) sorulur. 5 dakikadan uzun arka planda kalınca yeniden sorar.</p><button type="button" class="btn" data-lockt>${lockOn()?'Face ID kilidini kapat':'Face ID kilidini aç'}</button></div>`:''}<div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft">${mode==='cloud'?'<button type="button" class="btn d" data-logout style="margin-right:auto">Çıkış yap</button>':''}<button type="button" class="btn" data-close>Kapat</button></div>`;
+  ${mode==='cloud'?`<div class="bk" id="lkset"><b>Face ID ile giriş</b><p>Uygulama açılırken şifre yerine Face ID (ya da parmak izi) sorulur. 5 dakikadan uzun arka planda kalınca yeniden sorar.</p><button type="button" class="btn" data-lockt>${lockOn()?'Face ID kilidini kapat':'Face ID kilidini aç'}</button></div>`:''}<div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft">${mode==='cloud'?'<button type="button" class="btn d" data-logout style="margin-right:auto">Oturumu kapat</button>':''}<button type="button" class="btn" data-close>Kapat</button></div>`;
   $('#m').classList.add('on');
 }
 async function doBackup(btn){
@@ -628,6 +630,7 @@ document.addEventListener('click',async e=>{
   else if(D.go){const[k,id]=D.go.split('|');tab=k;fp=id;render();scrollTo(0,0)}
   else if(D.pre){setPre(D.pre)}
   else if('report' in D)openReport();else if('xl' in D)doReport(t);
+  else if('outq' in D){cur={kind:'backup'};$('#mf').innerHTML=`<h3>Oturumu kapat</h3><p>${esc($('#who').textContent)} hesabından çıkış yapılsın mı?</p><p class="sub">Kayıtlarınız bulutta kalır. Tekrar girmek için e-posta ve şifreniz gerekir.</p><div class="ft"><button type="button" class="btn" data-close>Vazgeç</button><button type="button" class="btn p" data-logout>Oturumu kapat</button></div>`;$('#m').classList.add('on')}
   else if('logout' in D){close();window.__cikis?.()}
   else if('lockt' in D){if(lockOn()){disableLock();t.textContent='Face ID kilidini aç';$('#okm').textContent='Face ID kilidi kapatıldı.'}else{if(!(await lockSupported())){$('#err').textContent='Bu cihazda Face ID / parmak izi kullanılamıyor.';return}try{await enableLock($('#who').textContent);t.textContent='Face ID kilidini kapat';$('#okm').textContent='Face ID kilidi açıldı.'}catch(x){$('#err').textContent='Açılamadı: '+(x?.name==='NotAllowedError'?'iptal edildi':(x?.message||x))}}}
   else if('backup' in D)openBackup();else if('dl' in D)doBackup(t);else if('restore' in D)doRestore(t);
@@ -785,10 +788,10 @@ async function checkMigrate(){
   $('#lkb').onclick=tryUnlock;$('#lkp').onclick=()=>{disableLock();F.signOut(auth)};
   $('#main').innerHTML='<p class="empty">Yükleniyor…</p>';
   F.onAuthStateChanged(auth,u=>{
-    if(u){$('#auth').hidden=true;$('#who').textContent=u.email||'';
+    if(u){$('#auth').hidden=true;$('#who').textContent=u.email||'';$('[data-outq]').hidden=false;
       if(fuid!==u.uid){fuid=u.uid;if(unsub){unsub();unsub=null}useCloud(F,u.uid);start();checkMigrate();
         if(window.__pwLogin){unlocked=true;window.__pwLogin=null;offerLock(u.email)}else if(lockOn()&&!unlocked)showLock()}}
-    else{fuid=null;unlocked=false;$('#lock').hidden=true;$('#lko').hidden=true;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
+    else{fuid=null;unlocked=false;$('#lock').hidden=true;$('#lko').hidden=true;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('[data-outq]').hidden=true;$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
   });
   addEventListener('online',()=>{if(mode==='cloud')toast('İnternet bağlandı, kayıtlar eşleniyor.')});
 })();
