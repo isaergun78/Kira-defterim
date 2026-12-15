@@ -14,9 +14,10 @@ Kiralık mülklerin takibi için telefonda çalışan, internetsiz kullanılabil
 - Yedek indirme ve yedekten geri yükleme
 
 ## Veriler nerede?
-Bütün kayıtlar ve belgeler yalnızca telefonun içinde saklanır; bu depoda kişisel veri yoktur.
-Ayda bir **Yedek → Yedeği indir** ile yedek alıp iCloud Drive veya e-postada saklayın.
-Ana ekrandaki simge silinirse kayıtlar da silinir.
+Kayıtlar ve belgeler kullanıcının kendi Firebase projesinde (Firestore, `users/{uid}/...`) saklanır; e-posta ve şifreyle girilir,
+telefon ve bilgisayar otomatik eşlenir, internetsiz de çalışır. Bu depoda kişisel veri yoktur.
+Firestore kuralları her kullanıcının yalnızca kendi verisine erişmesine izin verir.
+Yine de ara sıra **Yedek → Yedeği indir** ile yedek alın.
 
 ## Dosyalar
 | Dosya | Görevi |
@@ -26,6 +27,7 @@ Ana ekrandaki simge silinirse kayıtlar da silinir.
 | `manifest.webmanifest`, `icon-*.png` | Ana ekran simgesi ve adı |
 | `pdf.min.js`, `pdf.worker.min.js` | PDF belgelerini uygulama içinde göstermek için (pdf.js 3.11.174) |
 | `xlsx.full.min.js` | Excel raporu oluşturmak için (SheetJS 0.18.5) |
+| `fb.js` | Firebase giriş ve veritabanı (Firebase JS SDK 13.5.1, tek dosya) |
 
 ## Güncelleme sonrası
 Telefonda uygulamayı kapatıp bir iki kez yeniden açın; yeni sürüm böyle yüklenir. Kayıtlar etkilenmez.

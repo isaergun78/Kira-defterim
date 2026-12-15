@@ -51,7 +51,7 @@ header .who{font-size:13px;opacity:.75}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header><div class="hw">
-  <div class="top"><h1>Kira Defterim</h1><div style="display:flex;gap:12px;align-items:center"><span class="who"><span id="pc"></span> <span id="who"></span></span><button class="hb" data-report>Rapor</button><button class="hb" data-backup>Yedek</button></div></div>
+  <div class="top"><h1>Kira Defterim</h1><div style="display:flex;gap:12px;align-items:center"><span class="who"><span id="pc"></span> <span id="who"></span><br><span id="sync" class="sync" hidden></span></span><button class="hb" data-report>Rapor</button><button class="hb" data-backup>Yedek</button></div></div>
   <div class="kpis" id="kpis">
     <div class="kpi"><b>—</b><span>Bu ay beklenen</span></div><div class="kpi ok2"><b>—</b><span>Bu ay tahsil edilen</span></div>
     <div class="kpi"><b>—</b><span>Geciken</span></div><div class="kpi"><b>—</b><span>Bu yıl harcama</span></div>
@@ -133,6 +133,14 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 .rgl{font-weight:700;color:var(--pri);margin:0 0 10px}
 .rpv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 10px}.rpv div{background:var(--soft);border-radius:10px;padding:10px 12px}.rpv div:last-child{grid-column:1/-1}
 .rpv b{display:block;font-size:19px}.rpv span{font-size:12px;color:var(--mut)}.rpv .g b{color:var(--grn)}.rpv .r b{color:var(--red)}
+.sync{font-size:12px;opacity:.85}.sync.p{color:#ffd58a}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;background:#1d2628;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px}
+#mig{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:11;background:var(--card);border:2px solid var(--pri);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}#mig p{margin:0 0 10px;font-weight:600}
+#auth{position:fixed;inset:0;z-index:40;background:var(--band);display:flex;align-items:center;justify-content:center;padding:20px}
+#auf{background:var(--card);border-radius:20px;padding:26px 22px;width:min(400px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#auf img{border-radius:16px}#auf h2{margin:10px 0 4px;font-size:24px}#auf label{display:block;text-align:start;font-size:14px;font-weight:600;margin:12px 0}
+#auf input{display:block;width:100%;margin-top:5px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#auf .ok{color:var(--grn)}#aum{min-height:22px;margin-bottom:8px;font-size:14px}
 .prog{margin-top:14px}.prog .pt{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-bottom:6px}.prog .pb{height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.prog .pf{height:100%;border-radius:5px;background:linear-gradient(90deg,#7fd8a6,#b8f0cd);transition:width .6s}
 
 </style>
@@ -161,8 +169,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12p
 #vb .sub{color:#fff;background:rgba(0,0,0,.4);padding:12px 14px;border-radius:10px;max-width:420px;text-align:center}
 </style>
 <div id="dlt" hidden style="position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;background:var(--band);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)"><span style="flex:1">Dosya hazır.</span><button class="btn s p" style="background:#fff;color:#0f4c52;border-color:#fff">Kaydet / Paylaş</button></div>
+<div id="toast" hidden></div>
+<div id="mig" hidden><p id="migt"></p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn s" id="migno">Şimdi değil</button><button type="button" class="btn s p" id="migok">Buluta ekle</button></div></div>
+<div id="auth" hidden><form id="auf" novalidate><img src="icon-192.png" alt="" width="72" height="72"><h2>Kira Defterim</h2><p class="sub">Kayıtlarınıza ulaşmak için giriş yapın.</p>
+<label>E-posta<input id="aue" type="email" autocomplete="username" inputmode="email"></label><label>Şifre<input id="aup" type="password" autocomplete="current-password"></label>
+<div id="aum" class="err"></div><button class="btn p" id="aub" style="width:100%">Giriş yap</button><button type="button" class="lnk" id="aur" style="margin-top:14px">Şifremi unuttum</button></form></div>
 <div id="v" role="dialog" aria-modal="true" aria-label="Belge görüntüleyici"><div class="vh"><b id="vt">Belge</b><button class="btn s" data-vdl>İndir / Paylaş</button><button class="btn s p" data-vclose>Kapat</button></div><div id="vb"></div></div>
-
+<script src="fb.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -379,17 +392,17 @@ async function save(e){
   if(kind==='prop'&&!off&&(o.day<1||o.day>31)){err.textContent='Kira günü 1 ile 31 arasında olmalı.';return}
   if(kind==='prop'&&!off&&o.end&&o.end<o.start){err.textContent='Sözleşme bitişi başlangıçtan önce olamaz.';return}
   if(kind==='prop'){for(const[n,a,b] of [['DASK','daskStart','daskEnd'],['Konut sigortası','insStart','insEnd']])if(o[a]&&o[b]&&o[b]<o[a]){err.textContent=`${n} bitişi başlangıçtan önce olamaz.`;return}}
-  const sv=$('#sv');sv.disabled=true;
+  const sv=$('#sv');sv.disabled=true;const olds=[];
   try{
     for(const [k,,t] of G){if(t!=='file')continue;const f=fd.get(k);
-      if(f&&f.size){sv.textContent='Dosya yükleniyor…';const r=await assets.upload(f);const[a,n]=ak(k);o[a]=r.id;o[n]=f.name}}
+      if(f&&f.size){sv.textContent='Dosya yükleniyor…';const r=await assets.upload(f);const[a,n]=ak(k);if(o[a]&&o[a]!==r.id)olds.push(o[a]);o[a]=r.id;o[n]=f.name}}
     if(kind==='doc'&&!o.asset){err.textContent='Lütfen bir dosya seçin.';sv.disabled=false;sv.textContent='Kaydet';return}
-    sv.textContent='Kaydediliyor…';await col.doc(o.id).set(o);close();
+    sv.textContent='Kaydediliyor…';await col.doc(o.id).set(o);olds.forEach(id=>assets.remove?.(id));close();
   }catch(x){err.textContent='Kaydedilemedi: '+(x?.message||x);sv.disabled=false;sv.textContent='Kaydet'}
 }
 async function del(){
   const b=$('[data-del]');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=cur.kind==='prop'?'Emin misiniz? (kayıtları kalır)':'Silmek için tekrar dokunun';return}
-  try{await col.doc(cur.item.id).delete();close()}catch(x){$('#err').textContent='Silinemedi.'}
+  try{const it=cur.item;await col.doc(it.id).delete();if(it.kind!=='prop')assetKeys(it).forEach(k=>assets.remove?.(it[k]));close()}catch(x){$('#err').textContent='Silinemedi.'}
 }
 const find=(k,id)=>S[k].find(x=>x.id===id);
 /* ---------- belge görüntüleyici ---------- */
@@ -543,13 +556,13 @@ const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=
 let pending=null;
 function openBackup(){
   cur={kind:'backup'};pending=null;const lb=meta.lastBackup;
-  $('#mf').innerHTML=`<h3>Yedekleme</h3><p class="sub" style="margin:-6px 0 14px">Verileriniz yalnızca bu cihazda saklanır. Telefon kaybolursa ya da uygulama silinirse kayıtlar gider; ayda bir yedek indirip iCloud Drive, Google Drive veya e-postanızda saklayın.</p>
+  $('#mf').innerHTML=`<h3>Yedekleme</h3><p class="sub" style="margin:-6px 0 14px">${mode==='cloud'?'Kayıtlarınız bulutta (Firebase) saklanıyor ve giriş yaptığınız her cihazda eşleniyor. Yine de ara sıra yedek indirmeniz önerilir.':'Verileriniz yalnızca bu cihazda saklanır. Telefon kaybolursa ya da uygulama silinirse kayıtlar gider; ayda bir yedek indirip iCloud Drive, Google Drive veya e-postanızda saklayın.'}</p>
   <div class="bk"><b>Yedeği indir</b><p>Tüm mülk, ödeme, belge ve harcama kayıtlarınız tek bir dosyaya kaydedilir. ${lb?`Son yedek: ${trd(lb)}.`:'Henüz yedek alınmadı.'}</p>
   <label class="ck"><input type="checkbox" id="wf" checked> Yüklenen belgeleri (PDF, fotoğraf) de dahil et</label>
   <button type="button" class="btn p" data-dl style="margin-top:6px" ${downloads?'':'disabled'}>Yedeği indir</button>${downloads?'':'<p>İndirme bu görünümde kullanılamıyor; sayfayı tarayıcıda açın.</p>'}</div>
   <div class="bk"><b>Yedekten geri yükle</b><p>Daha önce indirdiğiniz yedek dosyasını (.json) seçin. Claude'daki Kira Defterim'in ve eski kira takip programınızın yedekleri de kabul edilir. Mevcut kayıtlarınız silinmez: eksik kayıtlar eklenir, aynı kayıtlar yedekteki haliyle güncellenir.</p>
   <label>Yedek dosyası<input type="file" id="rf" accept=".json,application/json"></label><div id="rs"></div></div>
-  <div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft"><button type="button" class="btn" data-close>Kapat</button></div>`;
+  <div class="err" id="err"></div><div class="ok" id="okm"></div><div class="ft">${mode==='cloud'?'<button type="button" class="btn d" data-logout style="margin-right:auto">Çıkış yap</button>':''}<button type="button" class="btn" data-close>Kapat</button></div>`;
   $('#m').classList.add('on');
 }
 async function doBackup(btn){
@@ -608,6 +621,7 @@ document.addEventListener('click',async e=>{
   else if(D.go){const[k,id]=D.go.split('|');tab=k;fp=id;render();scrollTo(0,0)}
   else if(D.pre){setPre(D.pre)}
   else if('report' in D)openReport();else if('xl' in D)doReport(t);
+  else if('logout' in D){close();window.__cikis?.()}
   else if('backup' in D)openBackup();else if('dl' in D)doBackup(t);else if('restore' in D)doRestore(t);
   else if('close' in D)close();else if('del' in D)del();
 });
@@ -616,18 +630,53 @@ $('#mf').addEventListener('submit',save);
 $('#m').addEventListener('click',e=>{if(e.target.id==='m')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#v').classList.contains('on'))closeView();else close()}});
 
-/* ---------- veri: bu cihazda (IndexedDB) ---------- */
+/* ---------- veri ---------- */
+// Firebase proje ayarları (gizli değildir; güvenlik Firestore kuralları ve giriş ile sağlanır)
+const FIREBASE_CONFIG={apiKey:"AIzaSyAvMM3Gg6ZIrVyBmfxHu5gyM9-hIU6jMkI",authDomain:"kira-defterim-5543e.firebaseapp.com",projectId:"kira-defterim-5543e",storageBucket:"kira-defterim-5543e.firebasestorage.app",messagingSenderId:"517318778878",appId:"1:517318778878:web:cc0a25a07880a3ce8b6aaf"};
 const IDB=(()=>{let dp;const open=()=>dp||(dp=new Promise((res,rej)=>{const r=indexedDB.open('kira-defterim',1);
     r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('files',{keyPath:'id'})};
     r.onsuccess=()=>res(r.result);r.onerror=()=>{dp=null;rej(r.error)}}));
   const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));let out;q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error||new Error('Kayıt hatası'))})};
   return{all:st=>tx(st,'readonly',s=>s.getAll()),get:(st,id)=>tx(st,'readonly',s=>s.get(id)),put:(st,v)=>tx(st,'readwrite',s=>s.put(v)),del:(st,id)=>tx(st,'readwrite',s=>s.delete(id)),keys:st=>tx(st,'readonly',s=>s.getAllKeys())}})();
-const subs=[];
-async function emit(){const all=await IDB.all('items');const snap={docs:all.map(x=>({id:x.id,data:()=>x}))};subs.forEach(f=>f(snap))}
-col={onSnapshot:(cb,er)=>{subs.push(cb);emit().catch(er)},doc:id=>({set:async o=>{await IDB.put('items',{...o,id});await emit()},delete:async()=>{await IDB.del('items',id);await emit()}})};
-assets={upload:async b=>{const id=uid();await IDB.put('files',{id,type:b.type||'application/octet-stream',data:await b.arrayBuffer()});return{id}},
-  list:async()=>({assets:(await IDB.keys('files')).map(id=>({id}))})};
-async function getFile(id){const f=await IDB.get('files',id);if(!f)throw new Error('Dosya bu cihazda bulunamadı');return new Blob([f.data],{type:f.type})}
+const subs=[];let unsub=null,mode='local',fdb=null,fuid=null,getFile=null;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,6000)};
+function useLocal(){
+  mode='local';
+  const emitL=async()=>{const all=await IDB.all('items');const snap={docs:all.map(x=>({id:x.id,data:()=>x}))};subs.forEach(f=>f(snap))};
+  col={onSnapshot:(cb,er)=>{subs.push(cb);emitL().catch(er)},doc:id=>({set:async o=>{await IDB.put('items',{...o,id});await emitL()},delete:async()=>{await IDB.del('items',id);await emitL()}})};
+  assets={upload:async b=>{b=await shrink(b);const id=uid();await IDB.put('files',{id,type:b.type||'application/octet-stream',data:await b.arrayBuffer()});return{id}},
+    list:async()=>({assets:(await IDB.keys('files')).map(id=>({id}))}),remove:id=>IDB.del('files',id).catch(()=>{})};
+  getFile=async id=>{const f=await IDB.get('files',id);if(!f)throw new Error('Dosya bu cihazda bulunamadı');return new Blob([f.data],{type:f.type})};
+}
+/* büyük fotoğrafları küçült (dekont ve fişler okunaklı kalır) */
+async function shrink(b){
+  if(b.size>25*1024*1024)throw new Error('Dosya çok büyük (en fazla 25 MB).');
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(b.type||'')||b.size<700*1024)return b;
+  try{const bm=await createImageBitmap(b),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+    c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return out&&out.size<b.size?out:b}catch(_){return b}
+}
+/* bulut: Firebase Firestore (users/{uid}/items ve users/{uid}/files/{id}/c/{parça}) */
+const CH=700000;
+function setSync(pending,cache){const e=$('#sync');if(!e)return;e.hidden=false;
+  e.textContent=pending?(navigator.onLine?'⟳ Buluta gönderiliyor…':'Çevrimdışı · değişiklikler internet gelince gönderilecek'):(cache&&!navigator.onLine?'Çevrimdışı · son kayıtlar gösteriliyor':'☁ Tüm kayıtlar bulutta');
+  e.className='sync'+(pending?' p':'')}
+function useCloud(F,user){
+  mode='cloud';const db=fdb,items=F.collection(db,'users',user,'items'),files=F.collection(db,'users',user,'files');
+  const fail=e=>toast('Buluta kaydedilemedi: '+(e?.code==='permission-denied'?'izin yok (Firestore kurallarını kontrol edin)':(e?.message||e)));
+  const cdoc=(id,i)=>F.doc(db,'users',user,'files',id,'c',String(i).padStart(4,'0'));
+  col={onSnapshot:(cb,er)=>{unsub=F.onSnapshot(items,{includeMetadataChanges:true},snap=>{setSync(snap.metadata.hasPendingWrites,snap.metadata.fromCache);cb({docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()}))})},er)},
+    doc:id=>({set:o=>{F.setDoc(F.doc(items,id),JSON.parse(JSON.stringify({...o,id}))).catch(fail);return Promise.resolve()},
+             delete:()=>{F.deleteDoc(F.doc(items,id)).catch(fail);return Promise.resolve()}})};
+  assets={upload:async b=>{b=await shrink(b);const id=uid(),s=await b64(b),n=Math.max(1,Math.ceil(s.length/CH));
+      for(let i=0;i<n;i++)F.setDoc(cdoc(id,i),{d:s.slice(i*CH,(i+1)*CH)}).catch(fail);
+      F.setDoc(F.doc(files,id),{type:b.type||'application/octet-stream',size:b.size,n,at:Date.now()}).catch(fail);return{id}},
+    list:async()=>({assets:(await F.getDocs(files)).docs.map(d=>({id:d.id}))}),
+    remove:async id=>{try{const m=await F.getDoc(F.doc(files,id)),n=m.exists()?m.data().n:0;for(let i=0;i<n;i++)F.deleteDoc(cdoc(id,i)).catch(()=>{});F.deleteDoc(F.doc(files,id)).catch(()=>{})}catch(_){}}};
+  getFile=async id=>{const m=await F.getDoc(F.doc(files,id));if(!m.exists())throw new Error('Dosya bulunamadı');const {type,n}=m.data();
+    const cs=await F.getDocs(F.collection(db,'users',user,'files',id,'c')),parts=cs.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(d=>d.data().d);
+    if(parts.length<n)throw new Error('Dosyanın tamamı henüz inmedi; internet bağlantısını kontrol edin');return unb64(parts.join(''),type)};
+}
 /* dosya kaydetme: iPhone'da paylaşım ekranı, diğerlerinde indirme */
 function shareOrDownload(file){
   return new Promise(async(res,rej)=>{
@@ -652,13 +701,54 @@ function convertOld(src){
       items.push({kind:'pay',id:pid+'-'+k,prop:pid,period:k,amount:n(v.tutar),date:tr(v.tarih),bank:'',note:''})}}
   return{app:'kira-defterim',v:1,created:'',items,files:{}};
 }
-(async()=>{
-  try{navigator.storage?.persist?.()}catch(_){}
+function start(){
   col.onSnapshot(snap=>{for(const k in S)S[k]=[];
     meta={};snap.docs.forEach(d=>{const x=d.data();if(d.id==='meta')meta={...x};else if(S[x.kind])S[x.kind].push({...x,id:d.id})});
     S.prop.sort((a,b)=>String(a.name).localeCompare(String(b.name),'tr'));render()},
-   er=>{$('#main').innerHTML=`<div class="empty card">Veriler açılamadı: ${esc(er?.message||er)}. Safari'de "Özel" sekmede değilseniz sayfayı yenileyin.</div>`});
+   er=>{$('#main').innerHTML=`<div class="empty card">Veriler açılamadı: ${esc(er?.code==='permission-denied'?'izin yok — Firestore kurallarını kontrol edin':(er?.message||er))}</div>`});
+}
+/* giriş ekranı */
+function showAuth(auth,F){
+  $('#auth').hidden=false;$('#main').innerHTML='';
+  const msg=(t,c)=>{const m=$('#aum');m.textContent=t;m.className=c||'err'};
+  const tr=e=>({'auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/user-not-found':'Bu e-posta ile kayıtlı kullanıcı yok.','auth/invalid-email':'E-posta adresi geçersiz.','auth/too-many-requests':'Çok fazla deneme yapıldı; birkaç dakika sonra tekrar deneyin.','auth/network-request-failed':'İnternet bağlantısı yok.'})[e?.code]||('Giriş yapılamadı: '+(e?.code||e?.message||e));
+  $('#auf').onsubmit=async e=>{e.preventDefault();const em=$('#aue').value.trim(),pw=$('#aup').value;if(!em||!pw){msg('E-posta ve şifreyi girin.');return}
+    const b=$('#aub');b.disabled=true;b.textContent='Giriş yapılıyor…';try{await F.signInWithEmailAndPassword(auth,em,pw)}catch(x){msg(tr(x))}b.disabled=false;b.textContent='Giriş yap'};
+  $('#aur').onclick=async()=>{const em=$('#aue').value.trim();if(!em){msg('Önce e-posta adresinizi yazın.');return}
+    try{await F.sendPasswordResetEmail(auth,em);msg('Şifre yenileme bağlantısı e-postanıza gönderildi.','ok')}catch(x){msg(tr(x))}};
+}
+/* bu cihazdaki eski kayıtları buluta taşı */
+async function checkMigrate(){
+  try{if(localStorage.getItem('kd-tasindi-'+fuid)==='1')return}catch(_){}
+  let local=[];try{local=(await IDB.all('items')).filter(x=>x.id!=='meta')}catch(_){return}
+  if(!local.length)return;
+  const box=$('#mig');box.hidden=false;$('#migt').textContent=`Bu cihazda daha önce girilmiş ${local.length} kayıt var. Buluttaki defterinize eklensin mi?`;
+  $('#migno').onclick=()=>box.hidden=true;
+  $('#migok').onclick=async()=>{const b=$('#migok');b.disabled=true;
+    try{const have=new Set(KINDS.flatMap(k=>S[k].map(x=>x.id))),map={};let n=0,i=0;
+      for(const it of local){i++;b.textContent=`Aktarılıyor ${i}/${local.length}`;if(have.has(it.id))continue;
+        const o={...it};for(const ka of assetKeys(o)){const id=o[ka];if(!map[id]){try{const f=await IDB.get('files',id);if(f)map[id]=(await assets.upload(new Blob([f.data],{type:f.type}))).id}catch(_){}}if(map[id])o[ka]=map[id]}
+        await col.doc(o.id).set(o);n++}
+      try{localStorage.setItem('kd-tasindi-'+fuid,'1')}catch(_){}
+      $('#migt').textContent=`${n} kayıt buluta eklendi. Bu cihazdaki eski kopya yedek olarak duruyor.`;b.hidden=true;$('#migno').textContent='Kapat';setTimeout(()=>box.hidden=true,5000);
+    }catch(x){$('#migt').textContent='Aktarma yarıda kaldı: '+(x?.message||x)+' (tekrar deneyebilirsiniz)';b.disabled=false;b.textContent='Tekrar dene'}};
+}
+(async()=>{
+  try{navigator.storage?.persist?.()}catch(_){}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const F=window.FB;
+  if(!FIREBASE_CONFIG||!F){useLocal();start();if(FIREBASE_CONFIG&&!F)toast('Bulut bağlantısı yüklenemedi; bu cihazdaki kayıtlar gösteriliyor.');return}
+  const app=F.initializeApp(FIREBASE_CONFIG);
+  const auth=F.initializeAuth(app,{persistence:[F.indexedDBLocalPersistence,F.browserLocalPersistence]});
+  fdb=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  window.__cikis=()=>F.signOut(auth);
+  $('#main').innerHTML='<p class="empty">Yükleniyor…</p>';
+  F.onAuthStateChanged(auth,u=>{
+    if(u){$('#auth').hidden=true;$('#who').textContent=u.email||'';
+      if(fuid!==u.uid){fuid=u.uid;if(unsub){unsub();unsub=null}useCloud(F,u.uid);start();checkMigrate()}}
+    else{fuid=null;if(unsub){unsub();unsub=null}for(const k in S)S[k]=[];$('#who').textContent='';$('#sync').hidden=true;$('#mig').hidden=true;showAuth(auth,F)}
+  });
+  addEventListener('online',()=>{if(mode==='cloud')toast('İnternet bağlandı, kayıtlar eşleniyor.')});
 })();
 }
 </script>
